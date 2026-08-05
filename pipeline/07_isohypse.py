@@ -58,6 +58,7 @@ import numpy as np
 from scipy.ndimage import uniform_filter
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from geo import grid_from_meta  # noqa: E402
 from provenance import METHOD_VERSION, file_digest  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -256,7 +257,6 @@ def main() -> int:
     # Привязка берётся из паспорта артефакта, а не из текущих настроек области
     # интереса: fit.npz мог быть собран на другой AOI, и подстановка сегодняшних
     # границ молча сдвинула бы весь слой на десятки километров.
-    box = meta["aoi_wgs84"]
     scale_m = float(meta["scale_m"])
     height, width = drying.shape
     if (meta["height"], meta["width"]) != (height, width):
@@ -264,6 +264,12 @@ def main() -> int:
             f"паспорт описывает сетку {meta['height']}x{meta['width']}, "
             f"а в fit.npz {height}x{width} — артефакты рассинхронизированы"
         )
+
+    # Растр лежит в метрической проекции (UTM 39N), а не в градусной сетке.
+    # Перевод пикселя в координаты идёт через проекцию: линейная интерполяция
+    # по прямоугольнику AOI, стоявшая здесь раньше, давала смещение с медианой
+    # 3,2 км и максимумом 13,2 км — втрое больше самой ячейки слоя.
+    grid = grid_from_meta(meta)
 
     # Разрешённый пиксель: отметка подогнана и это не «всегда вода» / «всегда
     # суша». В fit.npz такие пиксели уже NaN, проверка избыточна намеренно —
@@ -408,7 +414,7 @@ def main() -> int:
             halfwidth=halfwidth,
             slope=slope,
             cell_px=cell_px,
-            box=box,
+            grid=grid,
             width=width,
             height=height,
             mark=mark,
@@ -502,8 +508,9 @@ def main() -> int:
             "scale_m": scale_m,
             "cell_km": args.cell_km,
             "cell_px": cell_px,
-            "aoi_wgs84": box,
+            "aoi_wgs84": meta["aoi_wgs84"],
             "crs": meta.get("crs"),
+            "binding": "через проекцию (pipeline/geo.py), не интерполяцией по градусам",
         },
         "slope": {
             "smooth_window_px": args.smooth_px,
@@ -551,7 +558,7 @@ def _emit_cells(
     halfwidth: np.ndarray,
     slope: np.ndarray,
     cell_px: int,
-    box: dict,
+    grid,
     width: int,
     height: int,
     mark: float,
@@ -564,9 +571,10 @@ def _emit_cells(
     здесь измеряется километрами: рисовать его границу по пикселю в 120 м значило
     бы изображать точность, которой в слое нет.
 
-    Привязка ячеек — линейная по прямоугольнику AOI, тем же приближением, что и в
-    остальном проекте (см. gee_common.grid_meta): растр лежит в UTM 39N, но на
-    масштабе слоя различие проекций меньше самой ячейки.
+    Привязка ячеек идёт через проекцию (`geo.Grid`), а не интерполяцией по
+    прямоугольнику в градусах. Прежняя редакция оправдывала интерполяцию тем,
+    что «различие проекций меньше самой ячейки»; это оказалось неверным —
+    расхождение доходило до 13 км при ячейке в 1 км.
     """
     rows = math.ceil(height / cell_px)
     cols = math.ceil(width / cell_px)
@@ -574,9 +582,6 @@ def _emit_cells(
 
     padded = np.pad(band, ((0, pad_h), (0, pad_w)), constant_values=False)
     counts = padded.reshape(rows, cell_px, cols, cell_px).sum(axis=(1, 3))
-
-    lon_span = box["lon_max"] - box["lon_min"]
-    lat_span = box["lat_max"] - box["lat_min"]
 
     out: list[dict] = []
     for row, col in zip(*np.nonzero(counts)):
@@ -588,21 +593,10 @@ def _emit_cells(
         if hw.size == 0:
             continue
 
-        lon0 = box["lon_min"] + (c0 / width) * lon_span
-        lon1 = box["lon_min"] + (c1 / width) * lon_span
-        lat0 = box["lat_max"] - (r0 / height) * lat_span
-        lat1 = box["lat_max"] - (r1 / height) * lat_span
-
-        # Четыре знака после запятой — это около 11 м на местности. Пять знаков
-        # (метр) были бы изображением точности, которой у километровой ячейки в
-        # приближённой привязке нет.
-        ring = [
-            [round(lon0, 4), round(lat0, 4)],
-            [round(lon1, 4), round(lat0, 4)],
-            [round(lon1, 4), round(lat1, 4)],
-            [round(lon0, 4), round(lat1, 4)],
-            [round(lon0, 4), round(lat0, 4)],
-        ]
+        # Стороны ячейки прямые в проекции и кривые в градусах, поэтому контур
+        # строится не четырьмя углами, а разбиением каждой стороны: при стороне
+        # около километра спрямление уже заметно.
+        ring = grid.ring_lonlat(r0, c0, r1, c1)
         out.append(
             {
                 "type": "Feature",

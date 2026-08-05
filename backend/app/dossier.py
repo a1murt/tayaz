@@ -1,9 +1,18 @@
 """
 Досье по участку побережья — подписываемый артефакт продукта.
 
-ЗАЧЕМ. Проектная организация кладёт величину «ширина естественного изменения
-берегов за десятилетний период» в состав исходных данных проекта водоохранной
-зоны. Числу в переписке никто не поверит: нужен документ, у которого видно
+ЗАЧЕМ. Проектная организация кладёт «динамику изменения берега (абразионные и
+аккумулятивные процессы)» в состав исходных данных проекта водоохранной зоны —
+Правила № 120-НҚ, п. 9 пп. 2) «по морю»; обследование по п. 8 ведётся «с учетом
+прогноза изменения береговой линии водных объектов».
+
+ФОРМУЛИРОВКА ЗДЕСЬ ВАЖНА. Прежняя редакция ссылалась на «ширину естественного
+изменения берегов за десятилетний период» — это п. 16 тех же Правил, и относится
+он к увеличению водоохранной ПОЛОСЫ, а полоса из продукта вырезана: при нашем
+коридоре неопределённости ширина полосы 35-100 м неразрешима. Ссылка была не
+просто неточной, а указывала на норму, которой продукт не удовлетворяет.
+
+Числу в переписке никто не поверит: нужен документ, у которого видно
 границы участка, дату, версию методики, отпечаток входов, коридор
 неопределённости у каждой величины и перечень того, чего в нём нет. Этот модуль
 собирает такой документ из УЖЕ ПОСЧИТАННЫХ артефактов data/out и data/*.
@@ -279,11 +288,13 @@ def _load_legal() -> dict:
     """
     try:
         try:
-            from .norms import load_norms
+            from .norms import registry
         except ImportError:
             sys.path.insert(0, str(Path(__file__).resolve().parent))
-            from norms import load_norms  # type: ignore[no-redef]
-        records = load_norms()
+            from norms import registry  # type: ignore[no-redef]
+        # Только verified: досье подписывают, и норма со статусом «похоже, что
+        # так» в подписываемом документе неотличима от проверенной.
+        records = [norm.as_dict() for norm in registry().verified_only()]
     except Exception as exc:  # noqa: BLE001 — реестра может не быть в любой форме
         return {
             "available": False,
@@ -293,18 +304,31 @@ def _load_legal() -> dict:
             "incomplete_count": 0,
         }
 
-    required = ("act", "article", "text_ru", "revision")
+    # Место в акте обязательно, но называется оно по-разному: у кодекса это
+    # статья, у утверждённых приказом Правил — пункт. Прежняя редакция требовала
+    # именно "article" и потому молча выбрасывала оба пункта Правил № 120-НҚ —
+    # то есть ровно ту норму, которая делает продукт нужным (п. 8 и п. 9 пп. 2).
+    # Ошибка была невидима: запись просто попадала в счётчик неполных.
+    required = ("act", "text_ru", "revision")
     complete, incomplete = [], 0
     for item in records or []:
         if not isinstance(item, dict):
             incomplete += 1
             continue
-        if all(str(item.get(field) or "").strip() for field in required):
+        has_place = bool(
+            str(item.get("article") or "").strip()
+            or str(item.get("paragraph") or "").strip()
+        )
+        if has_place and all(str(item.get(field) or "").strip() for field in required):
             complete.append(
                 {
                     "id": item.get("id"),
                     "act": item.get("act"),
                     "article": item.get("article"),
+                    "paragraph": item.get("paragraph"),
+                    # Готовая ссылка из реестра, а не сборка на месте: иначе
+                    # кодекс и Правила цитировались бы в разных форматах.
+                    "citation": item.get("citation"),
                     "text_ru": item.get("text_ru"),
                     "url": item.get("url"),
                     "revision": item.get("revision"),
@@ -416,10 +440,17 @@ def build_dossier(
 
     segments = []
     for feature in features:
-        lon, lat = feature["geometry"]["coordinates"]
+        props = feature["properties"]
+        # Геометрия сегмента — полигон ячейки, поэтому точка отбора берётся из
+        # свойства centroid, а не из geometry.coordinates. Прежняя редакция
+        # распаковывала координаты полигона как пару чисел и падала на первом же
+        # сегменте: досье писалось под слой с точечной геометрией.
+        centroid = props.get("centroid")
+        if not centroid or len(centroid) != 2:
+            continue
+        lon, lat = float(centroid[0]), float(centroid[1])
         if not (lon_min <= lon <= lon_max and lat_min <= lat <= lat_max):
             continue
-        props = feature["properties"]
         significant = bool(props.get("significant"))
         segments.append(
             {
@@ -427,9 +458,10 @@ def build_dossier(
                 "lat": lat,
                 # У незначимого сегмента величина не публикуется как измерение:
                 # интервал шире оценки, знак смещения не различим.
-                "shift_10y_m": props["shift_10y_m"] if significant else None,
+                "shift_m": props["shift_m"] if significant else None,
                 "ci95_m": props.get("shift_ci95_m"),
-                "shore_length_km": props.get("shore_length_km"),
+                "rate_m_per_year": props.get("rate_m_per_year") if significant else None,
+                "span_years": props.get("span_years"),
                 "years_used": props.get("years"),
                 "year_from": props.get("year_from"),
                 "year_to": props.get("year_to"),
@@ -441,7 +473,7 @@ def build_dossier(
         )
     segments.sort(key=lambda s: (-s["lat"], s["lon"]))
 
-    measured = sorted(s["shift_10y_m"] for s in segments if s["significant"])
+    measured = sorted(s["shift_m"] for s in segments if s["significant"])
     cis = sorted(s["ci95_m"] for s in segments if s["significant"] and s["ci95_m"] is not None)
 
     headline: dict = {
@@ -450,7 +482,14 @@ def build_dossier(
         "segments_in_site": len(segments),
         "segments_significant": len(measured),
         "significant_fraction": round(len(measured) / len(segments), 3) if segments else None,
-        "unit": "м за десятилетие",
+        # Единица берётся из артефакта, а не из константы: пролёт ряда равен
+        # числу лет между первым и последним годом окна и десятилетием быть не
+        # обязан — сейчас это 9 лет.
+        "unit": (
+            f"м за {summary.get('span_years')} лет"
+            if summary.get("span_years")
+            else "м за окно наблюдений"
+        ),
         "median": None,
         "p90": None,
         "max": None,
@@ -472,10 +511,10 @@ def build_dossier(
             }
         top = max(
             (s for s in segments if s["significant"]),
-            key=lambda s: s["shift_10y_m"],
+            key=lambda s: s["shift_m"],
         )
         headline["max"] = {
-            "value_m": round(top["shift_10y_m"], 1),
+            "value_m": round(top["shift_m"], 1),
             # У максимума интервала «между сегментами» не бывает: это одно
             # наблюдение. Показываем его собственную неопределённость измерения.
             "segment_ci95_m": round(top["ci95_m"], 1) if top["ci95_m"] is not None else None,
@@ -611,8 +650,9 @@ def _headline_block(data: dict) -> str:
     window_text = f"{window[0]}—{window[1]}" if len(window) == 2 else "—"
 
     parts = [
-        "<p>Величина «ширина естественного изменения берегов за десятилетний период», "
-        f"измеренная по сегментам побережья внутри участка. Окно наблюдений: {_esc(window_text)}. "
+        "<p>Динамика изменения берега — смещение уреза, измеренное по сегментам "
+        "побережья внутри участка (Правила № 120-НҚ, п. 9 пп. 2) «по морю»). "
+        f"Окно наблюдений: {_esc(window_text)}. "
         f"Сегментов с берегом внутри участка: {shift['segments_in_site']}, "
         f"из них значимых: {shift['segments_significant']}"
         + (
@@ -676,21 +716,23 @@ def _segments_table(data: dict) -> str:
     segments = data["shift"]["segments"]
     if not segments:
         return "<p>В границах участка нет сегментов побережья с достаточной длиной береговой линии.</p>"
+    span = segments[0].get("span_years")
     head = (
-        "<tr><th>Центр сегмента (lon, lat)</th><th class='num'>Смещение за 10 лет, м</th>"
-        "<th class='num'>95&nbsp;% интервал, ±м</th><th class='num'>Длина берега, км</th>"
+        f"<tr><th>Центр сегмента (lon, lat)</th><th class='num'>Смещение за "
+        f"{_esc(span)} лет, м</th>"
+        "<th class='num'>95&nbsp;% интервал, ±м</th><th class='num'>Темп, м/год</th>"
         "<th class='num'>Лет</th><th>Статус</th></tr>"
     )
     rows = []
     for seg in segments:
-        value = _fmt(seg["shift_10y_m"]) if seg["significant"] else "не измерено"
+        value = _fmt(seg["shift_m"]) if seg["significant"] else "не измерено"
         status = "измерено" if seg["significant"] else _esc(seg["note"])
         rows.append(
             "<tr>"
             f"<td class='mono'>{seg['lon']:.5f}, {seg['lat']:.5f}</td>"
             f"<td class='num'>{value}</td>"
             f"<td class='num'>{_fmt(seg['ci95_m'])}</td>"
-            f"<td class='num'>{_fmt(seg['shore_length_km'], 2)}</td>"
+            f"<td class='num'>{_fmt(seg['rate_m_per_year'], 1)}</td>"
             f"<td class='num'>{_esc(seg['years_used'])}</td>"
             f"<td>{status}</td>"
             "</tr>"
@@ -750,15 +792,18 @@ def _legal_block(data: dict) -> str:
             tail.append(f"идентификатор в реестре: <span class='mono'>{_esc(norm['id'])}</span>")
         blocks.append(
             "<div class='norm'>"
-            f"<div class='head'>{_esc(norm['act'])}, {_esc(norm['article'])}</div>"
+            # Готовая ссылка из реестра, если она есть: у кодекса и у Правил
+            # разные единицы деления (статья против пункта), и склеивать их
+            # здесь значило бы держать вторую реализацию цитирования.
+            f"<div class='head'>{_esc(norm.get('citation') or norm['act'])}</div>"
             f"<blockquote>{_esc(norm['text_ru'])}</blockquote>"
             f"<div class='tail'>{' · '.join(tail)}{link}</div>"
             "</div>"
         )
     if legal["incomplete_count"]:
         blocks.append(
-            f"<div class='note'>Записей реестра пропущено как неполные (нет акта, статьи, "
-            f"редакции или текста): {legal['incomplete_count']}.</div>"
+            f"<div class='note'>Записей реестра пропущено как неполные (нет акта, места "
+            f"в акте, редакции или текста): {legal['incomplete_count']}.</div>"
         )
     return "\n".join(blocks)
 

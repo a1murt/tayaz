@@ -199,6 +199,66 @@ def test_validation_report_exposes_all_checks(client: TestClient) -> None:
     assert "per_year" in body["holdout"] and len(body["holdout"]["per_year"]) >= 3
 
 
+@needs_artefact
+def test_norms_are_exposed_and_only_publishable_by_default(client: TestClient) -> None:
+    """Реестр норм обязан отдаваться вместе со сводкой по статусам.
+
+    Разница между total и publishable — это те нормы, которые показывать
+    нельзя. Если сводки нет, потребитель API не отличит «норм всего десять» от
+    «десять прошли проверку».
+    """
+    body = client.get("/api/norms").json()
+    summary = body["summary"]
+    assert summary["total"] >= 1
+    assert summary["publishable"] <= summary["total"]
+    assert sum(summary["by_status"].values()) == summary["total"]
+
+    assert len(body["norms"]) == summary["publishable"]
+    for norm in body["norms"]:
+        assert norm["text_ru"].strip(), "норма без текста бесполезна как ссылка"
+        assert norm["article"] or norm["paragraph"], "норма без места в акте"
+        assert norm["revision"], "норма без указания редакции неподписываема"
+
+
+@needs_artefact
+def test_dossier_carries_its_legal_section(client: TestClient) -> None:
+    """Раздел «правовая привязка» обязан быть непустым — и это регрессионный тест.
+
+    Досье вызывало из реестра функцию, которой в нём не было, а широкий
+    `except Exception` превращал это в тихую пометку «реестр недоступен».
+    Документ собирался, выглядел целым и не содержал ни одной нормы.
+
+    Отдельно проверяется, что в досье попадают Правила № 120-НҚ: они делятся на
+    пункты, а не на статьи, и прежний фильтр полноты записи выбрасывал именно
+    их — то есть ровно ту норму, ради которой продукт и нужен.
+    """
+    params = {"lon_min": 52.4, "lat_min": 45.3, "lon_max": 52.8, "lat_max": 45.6}
+    body = client.get("/api/dossier", params=params).json()
+
+    legal = body["legal"]
+    assert legal["available"] is True, legal.get("reason")
+    assert legal["norms"], "досье собралось без единой нормы"
+    assert legal["incomplete_count"] == 0, "запись реестра отброшена как неполная"
+
+    acts = " ".join(norm["act"] for norm in legal["norms"])
+    assert "120-НҚ" in acts or "водоохранных зон и полос" in acts
+
+    # Единица величины обязана следовать за данными, а не быть константой:
+    # «за десятилетие» при пролёте ряда в девять лет — неверная подпись.
+    assert str(body["shift"]["window_years"][1] - body["shift"]["window_years"][0]) in body["shift"]["unit"]
+
+
+@needs_artefact
+def test_dossier_rejects_an_inverted_bbox(client: TestClient) -> None:
+    """Перепутанные границы участка — ошибка запроса, а не пустой документ."""
+    response = client.get(
+        "/api/dossier",
+        params={"lon_min": 52.8, "lat_min": 45.3, "lon_max": 52.4, "lat_max": 45.6},
+    )
+    assert response.status_code == 400
+    assert "границы" in response.json()["detail"].lower()
+
+
 def test_app_starts_without_artefacts_and_says_why(tmp_path, monkeypatch) -> None:
     """Без артефактов приложение обязано подниматься и объяснять, чего не хватает.
 

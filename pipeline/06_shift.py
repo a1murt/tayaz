@@ -54,6 +54,7 @@ import json
 import math
 import os
 import sys
+from datetime import date
 from pathlib import Path
 
 import numpy as np
@@ -266,6 +267,55 @@ def main() -> int:
     ]
     shifts = np.array([f["properties"]["shift_m"] for f in usable]) if usable else np.array([])
 
+    # ПОЛНОЕ отступление от опорного года до последнего — величина другого рода,
+    # чем тренд по окну выше, и считается отдельно именно поэтому. Тренд отвечает
+    # на вопрос «с какой скоростью берег уходит СЕЙЧАС», а эта величина — на
+    # вопрос «насколько он ушёл ВСЕГО», и только её можно сопоставлять с
+    # публикациями, где отступление в Северном Каспии оценено в 30-40 км.
+    #
+    # Сопоставление с чужой оценкой — единственная в проекте проверка против
+    # внешнего измерения ГОРИЗОНТАЛЬНОЙ величины, поэтому число обязано быть
+    # воспроизводимым из артефакта, а не приводиться в тексте по памяти.
+    # Считается до ДВУХ разных лет, и это не избыточность. Ряд уровня кончается
+    # 2022 годом, поэтому всё, что опирается на уровень, обязано остановиться
+    # там же. Но расстояние между двумя урезами — величина чисто геометрическая:
+    # альтиметрия для неё не нужна вовсе. Значит, ограничивать сопоставление с
+    # публикациями 2022 годом было бы искусственным занижением, и последний
+    # ПОЛНЫЙ год масок берётся вторым ориентиром. Текущий год исключён: его
+    # композит собран по неполному сезону (см. 04_validate.check_partial_year).
+    mask_years = sorted(
+        int(path.stem.split("_")[1]) for path in MASK_DIR.glob("water_*.npy")
+    )
+    complete = [y for y in mask_years if y < date.today().year]
+    targets = sorted({years[-1], complete[-1]} if complete else {years[-1]})
+
+    retreat_stats = []
+    for target in targets:
+        raw = load_mask(target)
+        if raw is None:
+            continue
+        line = waterline(denoise(raw == 1))
+        values = distance_from_reference[line]
+        values = values[np.isfinite(values)]
+        if values.size == 0:
+            continue
+        retreat_stats.append(
+            {
+                "from_year": reference_year,
+                "to_year": target,
+                "has_altimetry": target in levels,
+                "coastline_pixels": int(line.sum()),
+                "median_km": round(float(np.median(values)) / 1000, 2),
+                "p90_km": round(float(np.percentile(values, 90)) / 1000, 2),
+                "max_km": round(float(values.max()) / 1000, 2),
+            }
+        )
+        print(
+            f"полное отступление {reference_year}->{target}: медиана "
+            f"{retreat_stats[-1]['median_km']} км, p90 {retreat_stats[-1]['p90_km']} км, "
+            f"максимум {retreat_stats[-1]['max_km']} км"
+        )
+
     summary = {
         "method_version": METHOD_VERSION,
         "estimator": "median distance from reference waterline",
@@ -281,6 +331,24 @@ def main() -> int:
         "shift_median_m": round(float(np.median(shifts)), 1) if shifts.size else None,
         "shift_p90_m": round(float(np.percentile(shifts, 90)), 1) if shifts.size else None,
         "shift_max_m": round(float(shifts.max()), 1) if shifts.size else None,
+        "retreat_since_reference": {
+            "per_target_year": retreat_stats,
+            "note": (
+                "Расстояние от уреза целевого года до береговой линии опорного года по "
+                "всем пикселям уреза области интереса. Это НЕ тренд из полей выше: там "
+                "оценена скорость по окну лет, здесь — полная разность двух положений. "
+                "Год без альтиметрии допустим: величина геометрическая и ряда уровня не "
+                "требует."
+            ),
+            "read_p90_not_max": (
+                "Сопоставимая с публикациями величина — p90, а НЕ максимум. Расстояние "
+                "считается до ближайшей суши опорного года, поэтому для банки, "
+                "обнажившейся посреди широкого бывшего залива, оно велико из-за ширины "
+                "залива, а не из-за отступления берега: максимум такой статистики "
+                "измеряет размер бассейна. Медиана, наоборот, занижена — в неё входит "
+                "всё побережье, включая приглубые участки, где берег почти не сдвинулся."
+            ),
+        },
         "datum_free": True,
         "note": (
             "Смещение измерено как изменение медианного расстояния от уреза до опорной "

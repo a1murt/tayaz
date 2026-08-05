@@ -31,8 +31,10 @@ app = FastAPI(
     title="TAYAZ",
     version="0.1.0",
     description=(
-        "Обученная батиметрия мелководья Каспийского моря и прогноз осушения. "
-        "Планировочный слой, не промерная съёмка."
+        "Измеренное смещение береговой линии казахстанского Каспия по 30 годам "
+        "спутниковых наблюдений. Величина — разность двух положений уреза, "
+        "поэтому от высотной системы не зависит. Продукт не сообщает ни глубин, "
+        "ни абсолютных отметок: см. /api/meta, поле disclaimer."
     ),
 )
 app.add_middleware(
@@ -316,6 +318,71 @@ def island_timeline(scenario: str = Query("kazhydromet"), steps: int = Query(24)
             seen.setdefault(str(key), island)
 
     return {"scenario": scenario, "timeline": timeline}
+
+
+# --- правовой слой ----------------------------------------------------------
+@app.get("/api/norms")
+def norms(tag: str | None = Query(None), all_statuses: bool = Query(False)) -> dict:
+    """Реестр правовых норм со статусом проверки каждой.
+
+    Отдаётся вместе со сводкой по статусам, а не одним списком: разница между
+    `total` и `publishable` — это ровно те нормы, которые в продукте показывать
+    нельзя, и её обязано быть видно потребителю API, а не только сборщику.
+
+    По умолчанию непроверенные записи не выдаются. Снять фильтр можно явно
+    (`all_statuses=true`) — например, чтобы увидеть, что именно отсеяно.
+    """
+    from .norms import NormsError, registry
+
+    try:
+        reg = registry()
+    except NormsError as exc:
+        raise HTTPException(status_code=503, detail=f"реестр норм не загружен: {exc}") from exc
+
+    items = reg.for_tag(tag, publishable_only=not all_statuses) if tag else (
+        reg.norms if all_statuses else tuple(n for n in reg.norms if n.is_publishable)
+    )
+    return {
+        "summary": reg.summary(),
+        "filter": {"tag": tag, "all_statuses": all_statuses},
+        "norms": [n.as_dict() for n in items],
+    }
+
+
+@app.get("/api/dossier")
+def dossier(
+    lon_min: float = Query(...),
+    lat_min: float = Query(...),
+    lon_max: float = Query(...),
+    lat_max: float = Query(...),
+    site_name: str | None = Query(None),
+    lang: str = Query("ru"),
+    format: str = Query("json", pattern="^(json|html)$"),
+):
+    """Досье по участку: измеренное смещение уреза плюс происхождение данных.
+
+    Документ собирается ради подписи под ним, поэтому в него входят не только
+    величины, но и то, чем они обеспечены: контрольные суммы входов, число
+    сцен по годам, статус каждой процитированной нормы. Значения без этого
+    сопровождения из досье не выдаются.
+    """
+    from .dossier import build_dossier, render_html
+
+    try:
+        data = build_dossier(
+            (lon_min, lat_min, lon_max, lat_max),
+            site_name=site_name,
+            lang=lang,
+            model=_model,
+        )
+    except FileNotFoundError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+    if format == "html":
+        return Response(content=render_html(data), media_type="text/html; charset=utf-8")
+    return data
 
 
 if STATIC_DIR.exists():
