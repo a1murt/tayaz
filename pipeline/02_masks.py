@@ -45,18 +45,45 @@ MASK_DIR = (
 )
 
 
-def build_mask_image(year: int):
-    """Бинарная водная маска года как ee.Image (uint8, 255 = нет данных).
+# На сколько частей резать летнее окно. Одна часть — прежнее поведение; больше
+# частей — меньше сцен в запросе и меньше памяти у Earth Engine. Результат от
+# числа частей не зависит (см. gee_common.landsat_water_sum_count).
+CHUNKS = int(os.getenv("TAYAZ_CHUNKS", "4"))
 
-    Порог 0,5 по доле «водных» наблюдений тождественен порогу 0 по медиане
-    MNDWI, но не требует держать все значения пикселя в памяти — см.
-    gee_common.landsat_water_fraction.
+
+def build_year_mask(year: int) -> np.ndarray:
+    """Годовая маска, собранная из частей летнего окна.
+
+    Возвращает uint8: 0 — суша, 1 — вода, 255 — нет валидных наблюдений.
     """
-    fraction, observations = G.landsat_water_fraction(year)
-    water = fraction.gt(0.5).rename("water")
-    # Где ни одного валидного наблюдения — явный код 255: «сухо» и «не знаем»
-    # обязаны различаться, иначе регрессия обучится на пропусках.
-    return water.updateMask(observations.gt(0)).unmask(255).toUint8()
+    total_sum = None
+    total_count = None
+    for chunk in range(CHUNKS):
+        image = G.landsat_water_sum_count(year, chunk, CHUNKS)
+        if image is None:  # в этой части окна сцен нет
+            continue
+        arr = G.fetch_array(image)
+        part_sum = arr["water_sum"].astype(np.uint32)
+        part_count = arr["count"].astype(np.uint32)
+        if part_count.max() >= 255:
+            raise RuntimeError(
+                f"{year}: счётчик наблюдений упёрся в 255 на части {chunk + 1}/{CHUNKS}. "
+                "Увеличьте TAYAZ_CHUNKS — иначе доля воды считается по усечённому числу сцен."
+            )
+        if total_sum is None:
+            total_sum, total_count = part_sum, part_count
+        else:
+            total_sum += part_sum
+            total_count += part_count
+
+    if total_count is None:
+        raise RuntimeError(f"{year}: ни в одной части летнего окна нет сцен")
+
+    observed = total_count > 0
+    # Доля «водных» наблюдений выше половины — тот же порог, что медиана MNDWI
+    # по нулю, но собранный из частей.
+    water = np.where(observed, (2 * total_sum > total_count).astype(np.uint8), 255)
+    return water.astype(np.uint8)
 
 
 def main() -> int:
@@ -78,8 +105,7 @@ def main() -> int:
 
         started = time.time()
         scenes = G.landsat_scene_count(year)
-        arr = G.fetch_array(build_mask_image(year))
-        water = arr["water"] if arr.dtype.names else arr
+        water = build_year_mask(year)
 
         # Пишем через временный файл и переименовываем: при обрыве посреди записи
         # не остаётся усечённого .npy, который потом молча испортит стек.

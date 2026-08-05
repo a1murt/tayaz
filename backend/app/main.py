@@ -236,6 +236,40 @@ def probe(lon: float = Query(...), lat: float = Query(...)):
     return model().probe(lon, lat)
 
 
+@app.get("/api/shift")
+def shift() -> dict:
+    """Измеренное смещение береговой линии по сегментам — главный выход продукта.
+
+    Отдаётся как есть из артефакта, включая незначимые сегменты: потребитель
+    обязан видеть, на какой доле побережья измерение состоялось, а фильтрация
+    «оставим только красивое» здесь была бы подлогом.
+    """
+    path = ROOT / "data" / "out" / "shift.geojson"
+    if not path.exists():
+        raise HTTPException(
+            status_code=404,
+            detail="слой смещения не собран: запустите python pipeline/06_shift.py",
+        )
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+@app.get("/api/isohypse")
+def isohypse() -> dict:
+    """Справочные полосы юридических отметок с коридором неопределённости.
+
+    Именно полосы, а не линии: высотная система отметок в законе не названа, а
+    смещение между шкалой альтиметрии и Балтийской системой оценено с интервалом
+    около полуметра. Линия без коридора здесь была бы вымыслом.
+    """
+    path = ROOT / "data" / "out" / "isohypse.geojson"
+    if not path.exists():
+        raise HTTPException(
+            status_code=404,
+            detail="слой изогипс не собран: запустите python pipeline/07_isohypse.py",
+        )
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
 @app.get("/api/assets")
 def assets() -> dict:
     path = ROOT / "data" / "assets.geojson"

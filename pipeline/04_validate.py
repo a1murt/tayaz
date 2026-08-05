@@ -41,6 +41,10 @@ sys.path.insert(0, str(G.ROOT / "pipeline"))
 _fit_module = __import__("03_fit")
 load_levels = _fit_module.load_levels
 load_stack = _fit_module.load_stack
+# Каталог масок берём ИЗ шага обучения, а не собираем заново: иначе проверка
+# читала маски одной области, а обученная модель приходила из другой, и
+# несовпадение геометрии всплывало только в момент индексации.
+MASK_DIR = _fit_module.MASK_DIR
 
 # Пять лет, равномерно разнесённых по диапазону уровня, чтобы проверка не
 # сводилась к одному концу шкалы.
@@ -58,7 +62,7 @@ def check_holdout(levels_all: dict[int, float]) -> dict:
 
     per_year = []
     for year in HOLDOUT_YEARS:
-        observed_raw = np.load(G.RAW_DIR / "masks" / f"water_{year}.npy")
+        observed_raw = np.load(MASK_DIR / f"water_{year}.npy")
         valid = observed_raw != 255
         observed = observed_raw == 1
 
@@ -99,7 +103,7 @@ def check_against_jrc(years: list[int]) -> dict:
     G.init_ee()
     results = []
     for year in years:
-        path = G.RAW_DIR / "masks" / f"water_{year}.npy"
+        path = MASK_DIR / f"water_{year}.npy"
         if not path.exists():
             continue
         ours_raw = np.load(path)
@@ -204,7 +208,7 @@ def check_hypsometry(levels_all: dict[int, float]) -> dict:
 
     rows = []
     for year in sorted(levels_all):
-        path = G.RAW_DIR / "masks" / f"water_{year}.npy"
+        path = MASK_DIR / f"water_{year}.npy"
         if not path.exists():
             continue
         mask = np.load(path)
@@ -262,10 +266,10 @@ def check_partial_year(levels_all: dict[int, float]) -> dict:
     """
     rows = []
     pixel_km2 = (G.SCALE_M / 1000) ** 2
-    for year in sorted(int(p.stem.split("_")[1]) for p in (G.RAW_DIR / "masks").glob("water_*.npy")):
+    for year in sorted(int(p.stem.split("_")[1]) for p in MASK_DIR.glob("water_*.npy")):
         if year in levels_all:
             continue
-        mask = np.load(G.RAW_DIR / "masks" / f"water_{year}.npy")
+        mask = np.load(MASK_DIR / f"water_{year}.npy")
         valid = mask != 255
         rows.append(
             {

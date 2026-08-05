@@ -123,16 +123,23 @@ def _mask_and_index(image, green_band: str, swir_band: str):
     green = scaled.select(green_band)
     swir = scaled.select(swir_band)
     mndwi = green.subtract(swir).divide(green.add(swir)).rename("mndwi")
-    return mndwi.updateMask(bad.Not())
+    # Арифметические операции в Earth Engine ТЕРЯЮТ свойства изображения, в том
+    # числе system:time_start. Без явного переноса любая последующая фильтрация
+    # по датам возвращает пустую коллекцию — молча, без ошибки.
+    return mndwi.updateMask(bad.Not()).copyProperties(image, ["system:time_start"])
 
 
-def landsat_summer_collection(year: int):
-    """Коллекция летних сцен года с посчитанным MNDWI и убранными облаками."""
+def landsat_summer_collection(year: int, start_doy: int | None = None, end_doy: int | None = None):
+    """Коллекция сцен года с посчитанным MNDWI и убранными облаками.
+
+    Границы окна параметризованы, чтобы подпериод отбирался ДО преобразования:
+    фильтровать по датам после map нельзя (см. _mask_and_index).
+    """
     import ee
 
     region = aoi()
-    start = ee.Date.fromYMD(year, 1, 1).advance(SUMMER_START_DOY - 1, "day")
-    end = ee.Date.fromYMD(year, 1, 1).advance(SUMMER_END_DOY - 1, "day")
+    start = ee.Date.fromYMD(year, 1, 1).advance((start_doy or SUMMER_START_DOY) - 1, "day")
+    end = ee.Date.fromYMD(year, 1, 1).advance((end_doy or SUMMER_END_DOY) - 1, "day")
 
     parts = []
     for coll_id, bands in _SENSORS.items():
@@ -148,6 +155,40 @@ def landsat_summer_collection(year: int):
     for extra in parts[1:]:
         merged = merged.merge(extra)
     return merged
+
+
+def landsat_water_sum_count(year: int, chunk: int, chunks: int):
+    """Сумма «водных» наблюдений и их число за часть летнего окна.
+
+    ЗАЧЕМ ДЕЛЕНИЕ. Даже потоковое среднее по всей коллекции упирается в
+    «User memory limit exceeded», когда над расширенной областью за лето
+    накапливается 150-200 сцен: Earth Engine открывает их параллельно.
+
+    Деление по ВРЕМЕНИ точное, в отличие от любых приближений: доля воды за всё
+    окно восстанавливается из частей тождественно,
+        frac = (sum_1 + ... + sum_K) / (n_1 + ... + n_K),
+    поэтому результат не зависит от числа частей. Деление по пространству
+    потребовало бы согласования сеток между запросами и давало бы швы.
+    """
+    import ee
+
+    span = SUMMER_END_DOY - SUMMER_START_DOY
+    start_doy = SUMMER_START_DOY + span * chunk // chunks
+    end_doy = SUMMER_START_DOY + span * (chunk + 1) // chunks
+
+    part = landsat_summer_collection(year, start_doy, end_doy).map(
+        lambda image: ee.Image(image).select("mndwi").gt(0).rename("water")
+    )
+
+    if part.size().getInfo() == 0:
+        return None
+
+    water_sum = part.sum().unmask(0).rename("water_sum").toUint8()
+    # uint8, а не uint16: в подпериоде летнего окна сцен десятки, а ответ
+    # getDownloadURL ограничен 48 МБ, и на расширенной области два бэнда по два
+    # байта в лимит уже не влезают. Насыщение проверяется в 02_masks.py.
+    count = part.count().unmask(0).rename("count").toUint8()
+    return water_sum.addBands(count)
 
 
 def landsat_water_fraction(year: int):

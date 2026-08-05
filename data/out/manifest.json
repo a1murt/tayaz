@@ -1,0 +1,215 @@
+{
+ "method_version": "1.0.0",
+ "fingerprint": "39e8b2556d2858344e810b792425a70607c7a8c7c8d01b96d75d90bbbe534399",
+ "built_at_utc": "2026-08-05T17:22:06+00:00",
+ "git_commit": "72ecd235bb0de58dd5bf844823decbc67359398c",
+ "platform": "Windows-11-10.0.26200-SP0",
+ "packages": {
+  "python": "3.13.5",
+  "numpy": "2.2.0",
+  "scipy": "1.16.2"
+ },
+ "grid": {
+  "aoi_wgs84": [
+   49.8,
+   43.4,
+   54.0,
+   46.6
+  ],
+  "scale_m": 120,
+  "crs": "EPSG:32639"
+ },
+ "training_years": [
+  1993,
+  1994,
+  1995,
+  1996,
+  1997,
+  1998,
+  1999,
+  2000,
+  2001,
+  2002,
+  2003,
+  2004,
+  2005,
+  2006,
+  2007,
+  2008,
+  2009,
+  2010,
+  2011,
+  2012,
+  2013,
+  2014,
+  2015,
+  2016,
+  2017,
+  2018,
+  2019,
+  2020,
+  2021,
+  2022
+ ],
+ "level_series": {
+  "name": "level_annual.csv",
+  "sha256": "31ceadca3b060a97f6acff19fcad625402119afe8d66f83a8e4de7e22f543080"
+ },
+ "masks": [
+  {
+   "name": "water_1993.npy",
+   "sha256": "0c8ea8918afb8f9da6ec74f991f5eb17b6dab438e467ef0418527f47bd242c98",
+   "bytes": 8508128
+  },
+  {
+   "name": "water_1994.npy",
+   "sha256": "fbc33f9e262190061874c27d5928b49b88a41e39cad79ae2e3e04ee4450d805d",
+   "bytes": 8508128
+  },
+  {
+   "name": "water_1995.npy",
+   "sha256": "a41aabb0501af705bac9f05d2ebe77607a2bd55633cb13a3a7c11e358e360e12",
+   "bytes": 8508128
+  },
+  {
+   "name": "water_1996.npy",
+   "sha256": "4f884cf5f822545d48852b05d25ce1e49d4a96e4952a144aab759f223dbc9a88",
+   "bytes": 8508128
+  },
+  {
+   "name": "water_1997.npy",
+   "sha256": "898628e83b4232ba996bb067da146f854cfdfe10fc48c499974b0ea9d0ab9880",
+   "bytes": 8508128
+  },
+  {
+   "name": "water_1998.npy",
+   "sha256": "24befc816d9221c8d5bdee1eb05eaf682442a4b43acabffafb4a595390f6e8f7",
+   "bytes": 8508128
+  },
+  {
+   "name": "water_1999.npy",
+   "sha256": "a7c64894a88d80ad588720690547cc2f9b2648a90cc6effb1af8ddf9b1ef316a",
+   "bytes": 8508128
+  },
+  {
+   "name": "water_2000.npy",
+   "sha256": "f7f2a5e80e6bfe6ced8b99a867c7f23a86f3e64b5927665e9075258985a89b38",
+   "bytes": 8508128
+  },
+  {
+   "name": "water_2001.npy",
+   "sha256": "f51079e90f1761ce1db50dc7ccb7cac5e288c71848f8332c587c90aaf69f080d",
+   "bytes": 8508128
+  },
+  {
+   "name": "water_2002.npy",
+   "sha256": "263fd43a9382e4a39c9a39455ec8dc907ece9f4325fbfe2a5427c3d0913d8252",
+   "bytes": 8508128
+  },
+  {
+   "name": "water_2003.npy",
+   "sha256": "1e5a5dd8c285ecfe82f8ca0fc0ad12e87f57c16345cf6408b41abb8a8237e794",
+   "bytes": 8508128
+  },
+  {
+   "name": "water_2004.npy",
+   "sha256": "10618d0433da1d5a83c1b099cc6cb4f12137e5b62288179fce551dcba7e4c1ba",
+   "bytes": 8508128
+  },
+  {
+   "name": "water_2005.npy",
+   "sha256": "a28e82d1cd350486784c4c04a769a4e6c23dbae54f824227865e754a40395eb8",
+   "bytes": 8508128
+  },
+  {
+   "name": "water_2006.npy",
+   "sha256": "6ea8636a83066b6fe5a42baddbb75764b4118ff0cd601dcc9b54cda7a50cb3d0",
+   "bytes": 8508128
+  },
+  {
+   "name": "water_2007.npy",
+   "sha256": "5bec6b8cdd3d5a16d0c65f704c8b90ee7f43802aa7490332390d6f1ddc080765",
+   "bytes": 8508128
+  },
+  {
+   "name": "water_2008.npy",
+   "sha256": "f0be454cf0567e486f409799fa3d1afd4978aaa36fed33c82f35e8d1ebc35660",
+   "bytes": 8508128
+  },
+  {
+   "name": "water_2009.npy",
+   "sha256": "908a734fa1fdd11cd60156db4919a9eb8648a1fec726b1c5d5103ea1ab68bf7c",
+   "bytes": 8508128
+  },
+  {
+   "name": "water_2010.npy",
+   "sha256": "5473af6b1050b0b6e9ae8ca286e751031acdc00201bc3a24d79a4ada690ae582",
+   "bytes": 8508128
+  },
+  {
+   "name": "water_2011.npy",
+   "sha256": "d7157913fea851b7c9a8578d8326f529d304c5a428bfd0c513c12f21fdf01133",
+   "bytes": 8508128
+  },
+  {
+   "name": "water_2012.npy",
+   "sha256": "b9629d849d836d543437fcdcc207ab5f4e124513189dc4741809dbe7f924c164",
+   "bytes": 8508128
+  },
+  {
+   "name": "water_2013.npy",
+   "sha256": "2f2b06783a0d75e129c0ec286a3548e86826c9c3f17ec0c8313e12b644f21191",
+   "bytes": 8508128
+  },
+  {
+   "name": "water_2014.npy",
+   "sha256": "f6cca1178306c57e3752749d611e5a7ef2f7c563fe5327de23132760f3da46c6",
+   "bytes": 8508128
+  },
+  {
+   "name": "water_2015.npy",
+   "sha256": "48d8324de3cdd35c88438f2f5bc254516b0e37b994a4a43256560ad0e8e4b2f1",
+   "bytes": 8508128
+  },
+  {
+   "name": "water_2016.npy",
+   "sha256": "6946cdbb18ef83706fa474c524ed5e9fe4618bd69944e45a8d4231c5bbfa3eda",
+   "bytes": 8508128
+  },
+  {
+   "name": "water_2017.npy",
+   "sha256": "e5bcc858284a44718506cc9cbc891489cd05f618783bc671193d980fbe300ca2",
+   "bytes": 8508128
+  },
+  {
+   "name": "water_2018.npy",
+   "sha256": "7a2c4102b76070e7b908fb84b0975fbfa3d89e5ff1b8d48e911830dd7f6630d9",
+   "bytes": 8508128
+  },
+  {
+   "name": "water_2019.npy",
+   "sha256": "51b840027d8f374088be2f991e27b31276bcf2f2f8aad766d03fbeb823d9e94f",
+   "bytes": 8508128
+  },
+  {
+   "name": "water_2020.npy",
+   "sha256": "49368dae0a82aea1d67f69b8c8e70afa41766fdc552e9bc44bcd17c180f241fa",
+   "bytes": 8508128
+  },
+  {
+   "name": "water_2021.npy",
+   "sha256": "0fbe69f810df21277c559f145b42b603af724870f807c7096223efe84b812ff8",
+   "bytes": 8508128
+  },
+  {
+   "name": "water_2022.npy",
+   "sha256": "1a732da374fdc59f9ee0d04ff03ec8721c9d5e274599f54be3862fa616d2f89d",
+   "bytes": 8508128
+  }
+ ],
+ "sources": {
+  "masks": "Landsat Collection 2 Level-2 (LT05/LE07/LC08/LC09), летний медианный композит MNDWI > 0, обработка в Google Earth Engine",
+  "levels": "DAHITI satellite altimetry (DGFI-TUM), Schwatke et al. 2015, doi:10.5194/hess-19-4345-2015"
+ },
+ "holdout_years": []
+}
