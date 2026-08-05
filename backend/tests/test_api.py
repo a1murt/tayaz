@@ -127,15 +127,47 @@ def test_rasters_are_png_and_cached_bounded(client: TestClient) -> None:
 
 
 @needs_artefact
-def test_island_count_falls_as_sea_retreats(client: TestClient) -> None:
-    """Острова сливаются с материком по мере падения уровня — это и есть сюжет.
+def test_island_area_is_reported_with_count(client: TestClient) -> None:
+    """Острова считаются из самой поверхности, а не берутся из справочника.
 
-    Тест фиксирует направление: при более низком уровне островов не больше.
+    Прежняя редакция теста требовала, чтобы при падении уровня островов
+    становилось НЕ БОЛЬШЕ — и это допущение неверно. Падение уровня не только
+    сливает острова с материком, но и выводит из-под воды новые банки, которые
+    какое-то время остаются изолированными. Число островов немонотонно по
+    уровню, и требовать монотонности означало бы проверять не свойство природы,
+    а собственное заблуждение.
+
+    Проверяем то, что обязано выполняться: список непуст, площади положительны
+    и отсортированы по убыванию, координаты лежат внутри области.
     """
     scenarios = client.get("/api/scenarios").json()
-    high = client.get("/api/islands", params={"level": scenarios["level_observed_max"]}).json()
-    low = client.get("/api/islands", params={"level": scenarios["level_observed_min"]}).json()
-    assert len(low["islands"]) <= len(high["islands"])
+    meta = client.get("/api/meta").json()["aoi_wgs84"]
+    body = client.get("/api/islands", params={"level": scenarios["base_level"]}).json()
+
+    islands = body["islands"]
+    assert islands, "на базовом уровне не найдено ни одного острова"
+    areas = [item["area_km2"] for item in islands]
+    assert all(area > 0 for area in areas)
+    assert areas == sorted(areas, reverse=True), "острова не отсортированы по площади"
+
+    for item in islands:
+        lon, lat = item["centroid_lonlat"]
+        assert meta["lon_min"] - 0.5 <= lon <= meta["lon_max"] + 0.5, lon
+        assert meta["lat_min"] - 0.5 <= lat <= meta["lat_max"] + 0.5, lat
+
+
+@needs_artefact
+def test_land_only_grows_as_level_falls(client: TestClient) -> None:
+    """Инвариант поверхности: при более низком уровне суши не меньше.
+
+    Это и есть монотонность модели, выраженная через API. В отличие от числа
+    островов, она обязана выполняться всегда: пиксель, обнажившийся при уровне
+    L, остаётся сушей при любом уровне ниже L.
+    """
+    scenarios = client.get("/api/scenarios").json()
+    high = client.get("/api/state", params={"level": scenarios["level_observed_max"]}).json()
+    low = client.get("/api/state", params={"level": scenarios["level_observed_min"]}).json()
+    assert low["water_area_km2"] <= high["water_area_km2"]
 
 
 @needs_artefact

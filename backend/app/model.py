@@ -10,11 +10,15 @@
 from __future__ import annotations
 
 import json
+import sys
 from dataclasses import dataclass
 from pathlib import Path
 
 import numpy as np
 from scipy import ndimage
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "pipeline"))
+from geo import grid_from_meta  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT_DIR = ROOT / "data" / "out"
@@ -98,6 +102,13 @@ class Tayaz:
         self.pixel_km2 = float(self.meta["pixel_area_km2"])
 
         self._resolved = np.isfinite(self.drying_level)
+
+        # Привязка берётся из паспорта артефакта и считается через проекцию.
+        # Прежняя версия интерполировала координаты линейно между углами области
+        # в градусах, хотя растр построен в UTM: ошибка достигала 13 км, то есть
+        # была больше размера сегмента побережья. Величины при этом оставались
+        # верными, а место — нет.
+        self.grid = grid_from_meta(self.meta)
 
         # Кэш результатов по островам: ключ — уровень в миллиметрах.
         self._islands_cache: dict[int, list[dict]] = {}
@@ -326,27 +337,14 @@ class Tayaz:
         return result
 
     def pixel_to_lonlat(self, x: float, y: float) -> list[float]:
-        """Приблизительный перевод пикселя в WGS-84 по углам AOI.
-
-        Растр посчитан в UTM 39N, а привязка на веб-карте делается по четырём
-        углам AOI. На размере кадра расхождение проекций даёт доли пикселя и
-        для планировочной задачи несущественно; точная привязка лежит в
-        fit_meta.json (crs + scale_m).
-        """
-        box = self.meta["aoi_wgs84"]
-        height, width = self.drying_level.shape
-        lon = box["lon_min"] + (x / width) * (box["lon_max"] - box["lon_min"])
-        lat = box["lat_max"] - (y / height) * (box["lat_max"] - box["lat_min"])
-        return [round(lon, 5), round(lat, 5)]
+        lon, lat = self.grid.pixel_to_lonlat(x, y)
+        return [round(float(lon), 5), round(float(lat), 5)]
 
     def lonlat_to_pixel(self, lon: float, lat: float) -> tuple[int, int] | None:
-        box = self.meta["aoi_wgs84"]
-        height, width = self.drying_level.shape
-        x = (lon - box["lon_min"]) / (box["lon_max"] - box["lon_min"]) * width
-        y = (box["lat_max"] - lat) / (box["lat_max"] - box["lat_min"]) * height
-        if not (0 <= x < width and 0 <= y < height):
+        col, row = self.grid.lonlat_to_pixel(lon, lat)
+        if not self.grid.contains(col, row):
             return None
-        return int(x), int(y)
+        return int(col), int(row)
 
     # --- объекты -----------------------------------------------------------
     def provenance(self) -> dict:

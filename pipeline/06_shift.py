@@ -1,35 +1,46 @@
 """
 Шаг 6. Измеренное смещение береговой линии по сегментам побережья.
 
-ЭТО ЯДРО ПРОДУКТА. Всё остальное — обвязка.
+ЭТО ЯДРО ПРОДУКТА.
 
-ЗАЧЕМ. Правила установления водоохранных зон и полос требуют в составе исходных
-данных проекта величину «ширина естественного изменения берегов за десятилетний
-период». Проектная организация обязана её предоставить, а взять её негде: на
-30 километрах осушенного дна нет ни одной съёмки, а действующая картооснова
-издана в 1992-2009 годах. Мы её измеряем по 30 годам спутниковых наблюдений.
+ЗАЧЕМ. Правила установления водоохранных зон и полос (приказ Министра водных
+ресурсов и ирригации РК от 09.06.2025 № 120-НҚ) требуют, чтобы обследования
+проводились «с учетом прогноза изменения береговой линии водных объектов»
+(п. 8), а в составе исходных данных по морю — «динамика изменения берега
+(абразионные и аккумулятивные процессы)» (п. 9 пп. 2). Взять эту динамику
+проектной организации негде: на осушенном дне съёмок нет, действующая
+картооснова издана в 1992-2009 годах. Мы её измеряем по спутниковым наблюдениям.
 
-ПОЧЕМУ ИМЕННО СМЕЩЕНИЕ, А НЕ ОТМЕТКА. У нас нет способа корректно перевести
-шкалу альтиметрии DAHITI в Балтийскую систему высот, в которой закон задаёт
-отметку минус 27 метров: ни один нормативный акт не называет систему высот для
-этой отметки, а численного соотношения между системами для казахстанского
-побережья в открытых источниках не существует. Оценка сдвига по двум парам
-значений даёт доверительный интервал около половины метра — больше, чем вся
-точность модели.
+ПОЧЕМУ СМЕЩЕНИЕ, А НЕ ОТМЕТКА. Ни один нормативный акт не называет высотную
+систему для отметки минус 27 метров, а численного соотношения между Балтийской
+системой и шкалой альтиметрии для казахстанского побережья в открытых
+источниках нет. В РАЗНОСТИ двух положений уреза датум сокращается тождественно,
+поэтому смещение измеримо честно, а абсолютная отметка — нет.
 
-В РАЗНОСТИ ДВУХ ПОЛОЖЕНИЙ УРЕЗА ДАТУМ СОКРАЩАЕТСЯ ТОЖДЕСТВЕННО. Поэтому
-смещение берега измеримо честно, а абсолютная отметка — нет. Продукт продаёт
-то, что измеримо.
+КАК СЧИТАЕТСЯ (вторая редакция метода; первая была отвергнута аудитом).
 
-КАК СЧИТАЕТСЯ. Побережье режется на сегменты регулярной сеткой. Внутри каждого
-сегмента для каждого года считается площадь суши, появившейся относительно
-первого года окна, и делится на длину береговой линии этого сегмента — это
-средняя ширина полосы осушения, то есть смещение уреза в метрах. По ряду
-смещений за годы окна строится линейный тренд; десятилетнее смещение — тренд,
-умноженный на десять, а доверительный интервал берётся из разброса остатков.
+Первая редакция делила площадь появившейся суши на длину береговой линии
+сегмента. Проверка на искусственных геометриях показала, что оценщик верен
+только для берега, идущего по осям сетки: на берегу под 45 градусов он занижает
+в 1,6 раза, на пилообразном — в 3 раза, при россыпи островков — в 8 раз.
+Причина строго геометрическая: длина считалась числом переходов между
+пикселями и для наклонной линии завышена в корень из двух, а завышенный
+знаменатель делит результат. Вдобавок длина «берега» скакала между годами с
+8 до 20 тысяч километров — это счётчик спекла, а не берег. И первая точка ряда
+была тождественно нулевой по построению, неся при этом максимальный рычаг в
+методе наименьших квадратов: её удаление уменьшало результат вдвое.
 
-Оценщик «площадь, делённая на длину» — тот же самый, которым проверяется модель
-на отложенных годах (04_validate.py), поэтому его свойства уже измерены.
+Действующая редакция измеряет то же самое напрямую и без знаменателя.
+Берётся ОПОРНАЯ береговая линия — маска года с наивысшим уровнем моря за весь
+ряд. Строится карта расстояний от неё внутрь бывшей акватории. Для каждого года
+окна берутся пиксели текущего уреза и по ним считается медиана расстояния до
+опорной линии. Это прямая мера того, насколько линия ушла, она не зависит ни от
+изрезанности берега, ни от длины сегмента, и даёт настоящее наблюдение в каждом
+году, включая первый.
+
+Наклон ряда таких расстояний по годам — скорость отступания; десятилетнее
+смещение — наклон, умноженный на длину окна в годах (не на условные десять:
+при окне в девять лет умножение на десять было бы экстраполяцией).
 
 Запуск:  python pipeline/06_shift.py
          python pipeline/06_shift.py --window 10 --segment-km 5
@@ -38,6 +49,7 @@
 from __future__ import annotations
 
 import argparse
+import csv
 import json
 import math
 import os
@@ -46,33 +58,35 @@ from pathlib import Path
 
 import numpy as np
 from scipy import ndimage
+from scipy import stats
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import gee_common as G  # noqa: E402
-from fitting import shoreline_length_m  # noqa: E402
+from geo import grid_from_meta  # noqa: E402
 from provenance import METHOD_VERSION  # noqa: E402
 
-# Каталог масок: по имени области интереса, либо явным путём через
-# TAYAZ_MASK_DIR (удобно для прогонов на прежней области).
 MASK_DIR = (
     Path(os.environ["TAYAZ_MASK_DIR"])
     if os.getenv("TAYAZ_MASK_DIR")
     else G.RAW_DIR / f"masks_{os.getenv('TAYAZ_AOI_NAME', 'v2')}"
 )
 
-# Минимальная длина береговой линии в сегменте, при которой оценка «площадь на
-# длину» имеет смысл. Короткие огрызки берега дают дикие значения.
-MIN_SHORE_LENGTH_M = 2000.0
+# Связные пятна воды и суши мельче этого числа пикселей считаются шумом
+# классификации и убираются перед измерением. При 120 м это участок 0,43 км²:
+# меньше самой мелкой реальной лагуны, но достаточно, чтобы срезать спекл,
+# который раздувал длину берега в 2,5 раза между соседними годами.
+MIN_BLOB_PIXELS = 30
 
-# Минимальное число лет с данными в окне, иначе тренд не строится.
+# Минимум пикселей уреза в сегменте за год, иначе медиана расстояния неустойчива.
+MIN_BOUNDARY_PIXELS = 12
+
+# Минимум лет с данными в окне, иначе тренд не строится.
 MIN_YEARS_IN_WINDOW = 6
 
 
 def load_levels() -> dict[int, float]:
-    import csv
-
     path = G.ROOT / "data" / "level_annual.csv"
-    rows = [line for line in path.read_text(encoding="utf-8").splitlines() if not line.startswith("#")]
+    rows = [l for l in path.read_text(encoding="utf-8").splitlines() if not l.startswith("#")]
     return {
         int(r["year"]): float(r["level_m"])
         for r in csv.DictReader(rows)
@@ -80,145 +94,200 @@ def load_levels() -> dict[int, float]:
     }
 
 
-def load_masks(years: list[int]) -> dict[int, np.ndarray]:
-    masks = {}
-    for year in years:
-        path = MASK_DIR / f"water_{year}.npy"
-        if path.exists():
-            masks[year] = np.load(path)
-    return masks
+def denoise(water: np.ndarray) -> np.ndarray:
+    """Убирает мелкие пятна воды и суши.
+
+    Спекл классификации сидит ровно на урезе и портит и положение линии, и
+    любые измерения вдоль неё. Убираем симметрично: сначала мелкие «озёра» на
+    суше, затем мелкие «острова» в воде.
+    """
+    cleaned = water.copy()
+    for target in (True, False):
+        labels, count = ndimage.label(cleaned == target)
+        if count == 0:
+            continue
+        sizes = np.bincount(labels.ravel())
+        small = np.isin(labels, np.flatnonzero(sizes < MIN_BLOB_PIXELS))
+        small &= labels > 0
+        cleaned[small] = not target
+    return cleaned
 
 
-def linear_trend(xs: np.ndarray, ys: np.ndarray) -> tuple[float, float]:
-    """Наклон линейного тренда и стандартная ошибка наклона."""
-    n = len(xs)
-    if n < 3:
-        return float("nan"), float("nan")
-    x_mean, y_mean = xs.mean(), ys.mean()
-    sxx = float(((xs - x_mean) ** 2).sum())
-    if sxx <= 0:
-        return float("nan"), float("nan")
-    slope = float(((xs - x_mean) * (ys - y_mean)).sum() / sxx)
-    intercept = y_mean - slope * x_mean
-    residuals = ys - (slope * xs + intercept)
-    # Несмещённая оценка дисперсии остатков при двух подогнанных параметрах.
-    residual_var = float((residuals ** 2).sum() / (n - 2)) if n > 2 else float("nan")
-    slope_se = math.sqrt(residual_var / sxx) if residual_var >= 0 else float("nan")
-    return slope, slope_se
+def waterline(water: np.ndarray) -> np.ndarray:
+    """Пиксели воды, граничащие с сушей, — текущий урез."""
+    eroded = ndimage.binary_erosion(water, structure=np.ones((3, 3), bool), border_value=1)
+    return water & ~eroded
+
+
+def load_mask(year: int) -> np.ndarray | None:
+    path = MASK_DIR / f"water_{year}.npy"
+    if not path.exists():
+        return None
+    raw = np.load(path)
+    # Пиксели без наблюдений трактуем как сушу только для геометрии уреза;
+    # доля таких пикселей контролируется отдельно и год с большим пропуском
+    # в измерение не идёт.
+    return raw
 
 
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--window", type=int, default=10, help="длина окна в годах")
     parser.add_argument("--segment-km", type=float, default=5.0, help="сторона сегмента, км")
+    parser.add_argument(
+        "--min-valid", type=float, default=0.85, help="минимальная доля валидных пикселей года"
+    )
     args = parser.parse_args()
 
     levels = load_levels()
     all_years = sorted(levels)
     window_years = [y for y in all_years if y >= all_years[-1] - args.window + 1]
-    masks = load_masks(window_years)
-    if len(masks) < MIN_YEARS_IN_WINDOW:
+
+    # Опорная линия — год наивысшего уровня за ВЕСЬ ряд, а не начало окна.
+    # Так каждый год окна даёт настоящее ненулевое наблюдение, и первая точка
+    # перестаёт быть тождественным нулём с максимальным рычагом.
+    reference_year = max(all_years, key=lambda y: levels[y])
+
+    meta_path = G.OUT_DIR / "fit_meta.json"
+    if not meta_path.exists():
+        raise SystemExit("нет data/out/fit_meta.json — сначала запустите 03_fit.py")
+    meta = json.loads(meta_path.read_text(encoding="utf-8"))
+    grid = grid_from_meta(meta)
+
+    reference_raw = load_mask(reference_year)
+    if reference_raw is None:
+        raise SystemExit(f"нет маски опорного года {reference_year}")
+    if reference_raw.shape != (meta["height"], meta["width"]):
         raise SystemExit(
-            f"в окне только {len(masks)} лет с масками, нужно минимум {MIN_YEARS_IN_WINDOW}"
+            f"геометрия масок {reference_raw.shape} не совпадает с паспортом модели "
+            f"{(meta['height'], meta['width'])}"
         )
 
-    years = sorted(masks)
+    reference_water = denoise(reference_raw == 1)
+    print(f"опорный год {reference_year} (уровень {levels[reference_year]:+.3f} м)")
+
+    # Карта расстояний от опорного уреза внутрь бывшей акватории.
+    distance_from_reference = ndimage.distance_transform_edt(
+        reference_water, sampling=G.SCALE_M
+    )
+
+    years, boundaries = [], {}
+    for year in window_years:
+        raw = load_mask(year)
+        if raw is None:
+            continue
+        valid_share = float((raw != 255).mean())
+        if valid_share < args.min_valid:
+            print(f"  {year}: пропущен, валидных пикселей {100 * valid_share:.1f}%")
+            continue
+        boundaries[year] = waterline(denoise(raw == 1))
+        years.append(year)
+
+    if len(years) < MIN_YEARS_IN_WINDOW:
+        raise SystemExit(f"лет с данными {len(years)}, нужно минимум {MIN_YEARS_IN_WINDOW}")
     print(f"окно: {years[0]}..{years[-1]}, лет с данными {len(years)}")
 
-    base_year = years[0]
-    base = masks[base_year]
-    height, width = base.shape
-
+    height, width = reference_water.shape
     step = max(1, int(round(args.segment_km * 1000 / G.SCALE_M)))
-    print(f"сегмент {args.segment_km} км = {step} пикселей; сетка {height // step} x {width // step}")
-
-    base_water = base == 1
-    base_valid = base != 255
+    span_years = years[-1] - years[0]
+    print(f"сегмент {args.segment_km} км = {step} пикселей; пролёт ряда {span_years} лет")
 
     features = []
-    box = G.grid_meta(base.shape)["aoi_wgs84"]
-
     for row0 in range(0, height - step + 1, step):
         for col0 in range(0, width - step + 1, step):
             sl = (slice(row0, row0 + step), slice(col0, col0 + step))
 
-            tile_base_water = base_water[sl] & base_valid[sl]
-            shore_m = shoreline_length_m(tile_base_water, G.SCALE_M)
-            if shore_m < MIN_SHORE_LENGTH_M:
-                continue
-
-            xs, ys = [], []
+            xs, ys, counts = [], [], []
             for year in years:
-                tile = masks[year][sl]
-                valid = (tile != 255) & base_valid[sl]
-                if valid.mean() < 0.5:
+                line = boundaries[year][sl]
+                if line.sum() < MIN_BOUNDARY_PIXELS:
                     continue
-                # суша, появившаяся относительно первого года окна
-                emerged = tile_base_water & (tile == 0) & valid
-                area_m2 = float(emerged.sum()) * G.SCALE_M * G.SCALE_M
                 xs.append(year)
-                ys.append(area_m2 / shore_m)
+                ys.append(float(np.median(distance_from_reference[sl][line])))
+                counts.append(int(line.sum()))
 
             if len(xs) < MIN_YEARS_IN_WINDOW:
                 continue
 
             xs_a, ys_a = np.array(xs, float), np.array(ys, float)
-            slope, slope_se = linear_trend(xs_a, ys_a)
-            if not math.isfinite(slope):
+            n = len(xs_a)
+            x_mean = xs_a.mean()
+            sxx = float(((xs_a - x_mean) ** 2).sum())
+            if sxx <= 0:
                 continue
+            slope = float(((xs_a - x_mean) * (ys_a - ys_a.mean())).sum() / sxx)
+            residuals = ys_a - (slope * (xs_a - x_mean) + ys_a.mean())
+            residual_var = float((residuals ** 2).sum() / (n - 2))
+            slope_se = math.sqrt(max(residual_var, 0.0) / sxx)
 
-            decade = slope * 10.0
-            # 95% интервал по t-приближению 1.96 — при 8-10 точках это чуть
-            # оптимистично, поэтому интервал сопровождается числом лет.
-            decade_ci = 1.96 * slope_se * 10.0 if math.isfinite(slope_se) else float("nan")
+            # Умножаем на фактический пролёт ряда, а не на условные десять лет:
+            # при окне в девять лет десятикратный множитель был бы
+            # экстраполяцией за пределы наблюдений.
+            shift = slope * span_years
+            # Квантиль Стьюдента, а не 1,96: при девяти-десяти точках нормальное
+            # приближение занижает интервал на 18-42 процента.
+            t_quantile = float(stats.t.ppf(0.975, df=n - 2))
+            shift_ci = t_quantile * slope_se * span_years
 
-            centre_row = row0 + step / 2
-            centre_col = col0 + step / 2
-            lon = box["lon_min"] + (centre_col / width) * (box["lon_max"] - box["lon_min"])
-            lat = box["lat_max"] - (centre_row / height) * (box["lat_max"] - box["lat_min"])
+            centre_lon, centre_lat = grid.pixel_to_lonlat(col0 + step / 2, row0 + step / 2)
 
+            segment_size_m = step * G.SCALE_M
             features.append(
                 {
                     "type": "Feature",
-                    "geometry": {"type": "Point", "coordinates": [round(lon, 5), round(lat, 5)]},
+                    "geometry": {
+                        "type": "Polygon",
+                        "coordinates": [
+                            grid.ring_lonlat(row0, col0, row0 + step, col0 + step)
+                        ],
+                    },
                     "properties": {
-                        "shift_10y_m": round(decade, 1),
-                        "shift_ci95_m": round(decade_ci, 1) if math.isfinite(decade_ci) else None,
+                        "shift_m": round(shift, 1),
+                        "shift_ci95_m": round(shift_ci, 1),
+                        "span_years": span_years,
                         "rate_m_per_year": round(slope, 2),
-                        "observed_total_m": round(float(ys_a[-1]), 1),
-                        "years": len(xs),
+                        "years": n,
                         "year_from": int(xs[0]),
                         "year_to": int(xs[-1]),
-                        "shore_length_km": round(shore_m / 1000, 2),
-                        # Признак, по которому потребитель обязан отличать
-                        # измеренное от неразличимого: если интервал шире самой
-                        # величины, сегмент не даёт значимого ответа.
-                        "significant": bool(
-                            math.isfinite(decade_ci) and abs(decade) > decade_ci
-                        ),
+                        "boundary_px_median": int(np.median(counts)),
+                        "centroid": [round(float(centre_lon), 5), round(float(centre_lat), 5)],
+                        "significant": bool(abs(shift) > shift_ci > 0),
+                        # Смещение, превышающее размер сегмента, измерено на
+                        # геометрии, вышедшей за его пределы, и как «смещение
+                        # внутри сегмента» смысла не имеет.
+                        "exceeds_segment": bool(abs(shift) > segment_size_m),
                     },
                 }
             )
 
-    significant = [f for f in features if f["properties"]["significant"]]
-    shifts = np.array([f["properties"]["shift_10y_m"] for f in significant]) if significant else np.array([])
+    usable = [
+        f for f in features
+        if f["properties"]["significant"] and not f["properties"]["exceeds_segment"]
+    ]
+    shifts = np.array([f["properties"]["shift_m"] for f in usable]) if usable else np.array([])
 
     summary = {
         "method_version": METHOD_VERSION,
+        "estimator": "median distance from reference waterline",
+        "reference_year": reference_year,
+        "reference_level_m": round(levels[reference_year], 3),
         "window_years": [years[0], years[-1]],
+        "span_years": span_years,
         "segment_km": args.segment_km,
         "segments_total": len(features),
-        "segments_significant": len(significant),
-        "shift_10y_median_m": round(float(np.median(shifts)), 1) if shifts.size else None,
-        "shift_10y_p90_m": round(float(np.percentile(shifts, 90)), 1) if shifts.size else None,
-        "shift_10y_max_m": round(float(shifts.max()), 1) if shifts.size else None,
+        "segments_significant": sum(1 for f in features if f["properties"]["significant"]),
+        "segments_exceeding_cell": sum(1 for f in features if f["properties"]["exceeds_segment"]),
+        "segments_usable": len(usable),
+        "shift_median_m": round(float(np.median(shifts)), 1) if shifts.size else None,
+        "shift_p90_m": round(float(np.percentile(shifts, 90)), 1) if shifts.size else None,
+        "shift_max_m": round(float(shifts.max()), 1) if shifts.size else None,
         "datum_free": True,
         "note": (
-            "Смещение уреза измерено как разность положений береговой линии между "
-            "годами. Разность не зависит от высотной системы, поэтому величина не "
-            "требует пересчёта между шкалой альтиметрии и Балтийской системой высот. "
-            "Отвечает требованию исходных данных о ширине естественного изменения "
-            "берегов за десятилетний период."
+            "Смещение измерено как изменение медианного расстояния от уреза до опорной "
+            "береговой линии. Разность положений не зависит от высотной системы, поэтому "
+            "величина не требует пересчёта между шкалой альтиметрии и Балтийской системой. "
+            "Сегменты, где интервал шире величины либо смещение вышло за пределы ячейки, "
+            "в сводные числа не включены."
         ),
     }
 
@@ -234,11 +303,15 @@ def main() -> int:
         json.dumps(summary, indent=1, ensure_ascii=False), encoding="utf-8"
     )
 
-    print(f"\nсегментов с берегом: {len(features)}")
-    print(f"из них значимых (|смещение| > доверительного интервала): {len(significant)}")
+    print(f"\nсегментов с урезом: {len(features)}")
+    print(f"  значимых: {summary['segments_significant']}")
+    print(f"  смещение вышло за ячейку (исключены): {summary['segments_exceeding_cell']}")
+    print(f"  пригодных к публикации: {len(usable)}")
     if shifts.size:
-        print(f"смещение за десятилетие: медиана {summary['shift_10y_median_m']} м, "
-              f"p90 {summary['shift_10y_p90_m']} м, максимум {summary['shift_10y_max_m']} м")
+        print(
+            f"смещение за {span_years} лет: медиана {summary['shift_median_m']} м, "
+            f"p90 {summary['shift_p90_m']} м, максимум {summary['shift_max_m']} м"
+        )
     return 0
 
 
