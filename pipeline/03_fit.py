@@ -1,0 +1,165 @@
+"""
+Шаг 3. Ядро TAYAZ: восстановление отметки осушения по каждому пикселю.
+
+ИДЕЯ. Для каждого пикселя мелководья у нас есть 31 наблюдение вида
+«в году Y пиксель был водой / сушей» и известный среднегодовой уровень моря
+этого года. Вероятность быть водой монотонно растёт с уровнем моря: чем выше
+море, тем больше шанс, что данная точка дна под водой. Значит по каждому
+пикселю можно подогнать монотонную функцию P(вода | уровень) и найти уровень,
+при котором она пересекает 0,5. Этот уровень и есть отметка осушения пикселя —
+то есть его глубина в шкале уровня моря.
+
+ОЦЕНИВАТЕЛЬ. Для бинарных наблюдений изотоническая регрессия с последующим
+порогом 0,5 сводится к поиску одной точки переключения: сортируем наблюдения по
+уровню и ищем разрез k, минимизирующий число несогласованных наблюдений
+
+    ошибки(k) = (сколько «вода» среди k самых НИЗКИХ уровней)
+              + (сколько «суша» среди остальных)
+
+Это оценка максимального правдоподобия для монотонной ступени, она считается
+кумулятивными суммами и векторизуется сразу по всем 3,7 млн пикселей.
+Отметка осушения — середина между соседними уровнями на разрезе.
+
+НЕОПРЕДЕЛЁННОСТЬ. Берём все разрезы, дающие ошибку не более (минимум + 1), и
+возвращаем полуширину охваченного ими диапазона уровней. Это честная ширина
+полосы, внутри которой данные не различают положение отметки. Карта
+неопределённости выкладывается РЯДОМ с картой глубин, а не прячется.
+
+ЧЕГО ЭТОТ МЕТОД НЕ ДЕЛАЕТ. Он не заменяет промерную съёмку и не даёт глубин
+ниже наблюдённого диапазона уровня. Пиксели, которые были водой во все годы,
+помечаются как «глубже наблюдённого» — про них известно только то, что их
+отметка ниже минимального наблюдённого уровня.
+
+Запуск:  python pipeline/03_fit.py
+         python pipeline/03_fit.py --holdout 1998 2006 2012 2017 2021
+"""
+
+from __future__ import annotations
+
+import argparse
+import csv
+import json
+import sys
+import time
+from pathlib import Path
+
+import numpy as np
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import gee_common as G  # noqa: E402
+from fitting import fit_drying_level  # noqa: E402
+
+MASK_DIR = G.RAW_DIR / "masks"
+NODATA = 255
+
+
+def load_levels(training_only: bool = True) -> dict[int, float]:
+    path = G.ROOT / "data" / "level_annual.csv"
+    levels: dict[int, float] = {}
+    with path.open(encoding="utf-8") as handle:
+        rows = [line for line in handle if not line.startswith("#")]
+    for row in csv.DictReader(rows):
+        if training_only and row["used_for_training"] != "1":
+            continue
+        levels[int(row["year"])] = float(row["level_m"])
+    return levels
+
+
+def load_stack(years: list[int]) -> np.ndarray:
+    """Стек масок (n_years, H, W) uint8, значения 0/1/255."""
+    arrays = []
+    for year in years:
+        path = MASK_DIR / f"water_{year}.npy"
+        if not path.exists():
+            raise FileNotFoundError(f"нет маски за {year}: сначала запустите 02_masks.py")
+        arrays.append(np.load(path))
+    shapes = {a.shape for a in arrays}
+    if len(shapes) != 1:
+        raise ValueError(f"маски разной формы: {shapes}")
+    return np.stack(arrays)
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser()
+    parser.add_argument(
+        "--holdout",
+        type=int,
+        nargs="*",
+        default=[],
+        help="годы, исключаемые из обучения (для проверки на шаге 4)",
+    )
+    parser.add_argument("--suffix", default="", help="суффикс имён выходных файлов")
+    args = parser.parse_args()
+
+    levels_all = load_levels()
+    years = sorted(y for y in levels_all if y not in args.holdout)
+    if args.holdout:
+        print(f"исключены из обучения: {sorted(args.holdout)}")
+    print(f"годов в обучении: {len(years)} ({years[0]}..{years[-1]})")
+
+    started = time.time()
+    stack = load_stack(years)
+    print(f"стек загружен: {stack.shape}, {stack.nbytes / 1e6:.0f} МБ")
+
+    levels = np.array([levels_all[y] for y in years])
+    result = fit_drying_level(stack, levels)
+    print(f"подгонка заняла {time.time() - started:.1f} с")
+
+    G.OUT_DIR.mkdir(parents=True, exist_ok=True)
+    suffix = args.suffix
+    # Один сжатый архив вместо четырёх .npy: это тот артефакт, который лежит
+    # в репозитории и который читает бэкенд. NaN-полей много, сжатие даёт
+    # кратный выигрыш и укладывает нас в лимит на размер репозитория.
+    np.savez_compressed(
+        G.OUT_DIR / f"fit{suffix}.npz",
+        drying_level=result["drying_level"],
+        uncertainty=result["uncertainty"],
+        fit_errors=result["fit_errors"],
+        n_valid=result["n_valid"],
+        always_water=result["always_water"],
+        always_dry=result["always_dry"],
+        levels_sorted=result["levels_sorted"],
+    )
+
+    drying = result["drying_level"]
+    resolved = np.isfinite(drying)
+    total = drying.size
+
+    meta = G.grid_meta(drying.shape)
+    meta.update(
+        {
+            "training_years": years,
+            "training_levels": [round(float(levels_all[y]), 3) for y in years],
+            "holdout_years": sorted(args.holdout),
+            "level_min": float(levels.min()),
+            "level_max": float(levels.max()),
+            "pixel_area_km2": (G.SCALE_M / 1000) ** 2,
+            "resolved_pixels": int(resolved.sum()),
+            "resolved_fraction": round(float(resolved.mean()), 4),
+            "always_water_fraction": round(float(result["always_water"].mean()), 4),
+            "always_dry_fraction": round(float(result["always_dry"].mean()), 4),
+            "unreliable_fraction": round(float(result["unreliable"].mean()), 4),
+            "median_uncertainty_m": round(float(np.nanmedian(result["uncertainty"])), 3),
+            "source": {
+                "masks": "Landsat C2 L2 (LT05/LE07/LC08/LC09), MNDWI>0, летняя медиана",
+                "levels": "DAHITI satellite altimetry, Schwatke et al. 2015",
+            },
+        }
+    )
+    (G.OUT_DIR / f"fit_meta{suffix}.json").write_text(
+        json.dumps(meta, indent=1, ensure_ascii=False), encoding="utf-8"
+    )
+
+    area_resolved = resolved.sum() * meta["pixel_area_km2"]
+    print(f"\nразрешено отметок: {resolved.sum():,} пикселей "
+          f"({100 * resolved.mean():.1f}% AOI, {area_resolved:,.0f} км²)")
+    print(f"  всегда вода (глубже наблюдённого): {100 * result['always_water'].mean():.1f}%")
+    print(f"  всегда суша (выше наблюдённого):   {100 * result['always_dry'].mean():.1f}%")
+    print(f"  немонотонные/ненадёжные:           {100 * result['unreliable'].mean():.1f}%")
+    print(f"  медианная неопределённость:        {np.nanmedian(result['uncertainty']):.3f} м")
+    print(f"\nдиапазон отметок: {np.nanmin(drying):.2f} .. {np.nanmax(drying):.2f} м (шкала DAHITI)")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

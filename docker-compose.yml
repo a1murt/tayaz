@@ -1,0 +1,15 @@
+# Одна служба. Ни базы данных, ни очередей, ни внешних сервисов: всё, что нужно
+# приложению, — предвычисленные артефакты из data/out, лежащие в репозитории.
+# Это осознанный выбор ради требования Положения «комиссия должна развернуть
+# проект самостоятельно, без участия команды».
+services:
+  tayaz:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    container_name: tayaz
+    ports:
+      - "${TAYAZ_PORT:-8000}:8000"
+    environment:
+      PYTHONUNBUFFERED: "1"
+    restart: unless-stopped

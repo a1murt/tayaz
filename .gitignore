@@ -1,0 +1,18 @@
+# Промежуточные данные предвычисления (~130 МБ). В репозиторий идёт только
+# результат подгонки из data/out.
+data/raw/masks/
+data/raw/*.log
+data/raw/masks_export.log
+
+# Учётные данные Earth Engine нужны только на этапе предвычисления и в
+# репозиторий не попадают НИКОГДА.
+*.json.key
+secrets/
+.env
+
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+.DS_Store

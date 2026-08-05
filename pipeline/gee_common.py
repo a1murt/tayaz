@@ -1,0 +1,200 @@
+"""
+Общий слой для работы с Google Earth Engine.
+
+TAYAZ использует GEE только на этапе ПРЕДВЫЧИСЛЕНИЯ (build-time). Готовое
+приложение работает офлайн на артефактах из data/out и не требует ни аккаунта
+GEE, ни сети. Это осознанное решение: по Положению хакатона комиссия должна
+развернуть проект самостоятельно, без участия команды.
+
+Годовые водные маски считаются по Landsat Collection 2 Level-2 (поверхностное
+отражение) индексом MNDWI = (Green - SWIR1) / (Green + SWIR1). Порог MNDWI > 0
+— общепринятая граница вода/суша для открытой воды (Xu, 2006).
+
+Почему не JRC Global Surface Water как основной источник масок: над пустыней
+Мангистау JRC помечает значительную часть СУШИ как "no data" (waterClass = 0),
+поэтому осушённый пиксель уходит не в класс "не вода", а в пропуск — то есть
+теряется именно тот сигнал, который мы измеряем. JRC используется как
+НЕЗАВИСИМАЯ проверка наших масок на годах перекрытия (см. 04_validate.py).
+"""
+
+from __future__ import annotations
+
+import io
+import os
+import time
+import urllib.error
+import urllib.request
+from pathlib import Path
+from typing import Optional
+
+import numpy as np
+
+# --- Область интереса -------------------------------------------------------
+# Северо-восточное мелководье казахстанского сектора: залив Северный Култук,
+# полуостров Тюб-Караган, острова Тюленьего архипелага. Именно здесь отступление
+# берега максимально (30-40 км по данным КазНИИ Каспийского моря) и именно здесь
+# расположен государственный природный резерват «Каспий итбалығы».
+AOI_BOUNDS = (50.4, 44.2, 53.2, 46.3)  # lon_min, lat_min, lon_max, lat_max
+
+# UTM zone 39N — метрическая проекция, квадратные пиксели.
+CRS = "EPSG:32639"
+
+# Разрешение сетки. Landsat native = 30 м; 120 м выбрано для MVP, чтобы весь
+# 35-летний стек влезал в память и артефакты помещались в репозиторий.
+# Меняется одной строкой — см. docs/DECISIONS.md, решение D-04.
+SCALE_M = 120
+
+# Летнее окно: безлёдный период, минимум сгонно-нагонных штормов.
+SUMMER_START_DOY = 152  # 1 июня
+SUMMER_END_DOY = 258  # 15 сентября
+
+ROOT = Path(__file__).resolve().parents[1]
+RAW_DIR = ROOT / "data" / "raw"
+OUT_DIR = ROOT / "data" / "out"
+
+_INITIALISED = False
+
+
+def init_ee() -> None:
+    """Инициализирует Earth Engine.
+
+    Порядок: service account из GEE_KEY_JSON -> личные учётные данные
+    (`earthengine authenticate`) -> учётные данные по умолчанию.
+    """
+    global _INITIALISED
+    if _INITIALISED:
+        return
+
+    import ee
+
+    project = os.getenv("GEE_PROJECT", "").strip()
+    key_path = os.getenv("GEE_KEY_JSON", "").strip()
+    email = os.getenv("GEE_SERVICE_ACCOUNT_EMAIL", "").strip()
+
+    if key_path and email and os.path.exists(key_path):
+        creds = ee.ServiceAccountCredentials(email, key_path)
+        ee.Initialize(credentials=creds, project=project or None)
+    elif project:
+        ee.Initialize(project=project)
+    else:
+        ee.Initialize()
+
+    _INITIALISED = True
+
+
+def aoi():
+    import ee
+
+    # geodesic=False — прямоугольник в плоских координатах, а не по дуге.
+    return ee.Geometry.Rectangle(list(AOI_BOUNDS), "EPSG:4326", False)
+
+
+# --- Landsat: гармонизация коллекций ---------------------------------------
+# Collection 2 Level-2 хранит поверхностное отражение целыми числами.
+# Физическое значение = DN * 2.75e-5 - 0.2.
+_SENSORS = {
+    "LANDSAT/LT05/C02/T1_L2": {"green": "SR_B2", "swir1": "SR_B5"},
+    "LANDSAT/LE07/C02/T1_L2": {"green": "SR_B2", "swir1": "SR_B5"},
+    "LANDSAT/LC08/C02/T1_L2": {"green": "SR_B3", "swir1": "SR_B6"},
+    "LANDSAT/LC09/C02/T1_L2": {"green": "SR_B3", "swir1": "SR_B6"},
+}
+
+
+def _mask_and_index(image, green_band: str, swir_band: str):
+    """Убирает облака/тени/снег по QA_PIXEL и возвращает MNDWI."""
+    import ee
+
+    qa = image.select("QA_PIXEL")
+    # Биты QA_PIXEL (Landsat C2): 1 — dilated cloud, 3 — cloud, 4 — cloud shadow,
+    # 5 — snow. Годным считаем пиксель, у которого все четыре бита нулевые.
+    bad = (
+        qa.bitwiseAnd(1 << 1)
+        .Or(qa.bitwiseAnd(1 << 3))
+        .Or(qa.bitwiseAnd(1 << 4))
+        .Or(qa.bitwiseAnd(1 << 5))
+    )
+    scaled = image.select([green_band, swir_band]).multiply(2.75e-5).add(-0.2)
+    green = scaled.select(green_band)
+    swir = scaled.select(swir_band)
+    mndwi = green.subtract(swir).divide(green.add(swir)).rename("mndwi")
+    return mndwi.updateMask(bad.Not())
+
+
+def landsat_summer_mndwi(year: int):
+    """Медианный летний композит MNDWI за год по всем доступным сенсорам.
+
+    Медиана, а не среднее: устойчива к остаточным облакам и бликам.
+    """
+    import ee
+
+    region = aoi()
+    start = ee.Date.fromYMD(year, 1, 1).advance(SUMMER_START_DOY - 1, "day")
+    end = ee.Date.fromYMD(year, 1, 1).advance(SUMMER_END_DOY - 1, "day")
+
+    parts = []
+    for coll_id, bands in _SENSORS.items():
+        coll = (
+            ee.ImageCollection(coll_id)
+            .filterBounds(region)
+            .filterDate(start, end)
+            .map(lambda im, b=bands: _mask_and_index(im, b["green"], b["swir1"]))
+        )
+        parts.append(coll)
+
+    merged = ee.ImageCollection(parts[0])
+    for extra in parts[1:]:
+        merged = merged.merge(extra)
+
+    return merged.median().rename("mndwi"), merged.size()
+
+
+def landsat_scene_count(year: int) -> int:
+    """Сколько летних сцен Landsat доступно над AOI в этом году."""
+    _, size = landsat_summer_mndwi(year)
+    return int(size.getInfo())
+
+
+def fetch_array(image, scale: int = SCALE_M, retries: int = 4) -> np.ndarray:
+    """Скачивает изображение как numpy-массив через getDownloadURL(format=NPY).
+
+    Возвращает structured array; вызывающий выбирает нужное поле по имени банда.
+    Формат NPY выбран вместо GeoTIFF, чтобы не тащить в зависимости rasterio/GDAL:
+    для предвычисления достаточно чистого numpy.
+    """
+    last_error: Optional[Exception] = None
+    for attempt in range(retries):
+        try:
+            url = image.getDownloadURL(
+                {"region": aoi(), "scale": scale, "crs": CRS, "format": "NPY"}
+            )
+            raw = urllib.request.urlopen(url, timeout=600).read()
+            return np.load(io.BytesIO(raw))
+        except (urllib.error.URLError, urllib.error.HTTPError, OSError) as exc:
+            last_error = exc
+            # GEE отдаёт 429/500 при перегрузке — экспоненциальная пауза.
+            time.sleep(4 * (attempt + 1))
+    raise RuntimeError(f"не удалось скачать растр после {retries} попыток") from last_error
+
+
+def grid_meta(shape: tuple[int, int]) -> dict:
+    """Метаданные сетки для привязки массива к карте.
+
+    GEE возвращает массив, покрывающий AOI в проекции CRS. Для веб-карты
+    достаточно углов AOI в WGS-84 — MapLibre накладывает картинку по четырём
+    углам, а лёгкое различие проекций на таком масштабе визуально незаметно.
+    Точная привязка (affine в UTM) кладётся рядом для воспроизводимости.
+    """
+    lon_min, lat_min, lon_max, lat_max = AOI_BOUNDS
+    height, width = shape
+    return {
+        "aoi_wgs84": {
+            "lon_min": lon_min,
+            "lat_min": lat_min,
+            "lon_max": lon_max,
+            "lat_max": lat_max,
+        },
+        "crs": CRS,
+        "scale_m": SCALE_M,
+        "width": width,
+        "height": height,
+    }

@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>TAYAZ — обученная батиметрия мелководья Каспия</title>
+<link rel="stylesheet" href="vendor/maplibre-gl.css" />
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<div id="app">
+  <aside id="panel">
+    <header>
+      <h1>TAYAZ <span>Таяз</span></h1>
+      <p class="sub">Обученная батиметрия мелководья и прогноз осушения<br />казахстанского сектора Каспийского моря</p>
+    </header>
+
+    <section class="block">
+      <label class="lbl" for="scenario">Сценарий падения уровня</label>
+      <select id="scenario"></select>
+      <p id="scenario-desc" class="hint"></p>
+    </section>
+
+    <section class="block">
+      <div class="row">
+        <label class="lbl" for="level">Уровень моря</label>
+        <output id="level-out">—</output>
+      </div>
+      <input type="range" id="level" step="0.01" />
+      <div class="row small">
+        <span id="year-out">—</span>
+        <span id="range-note"></span>
+      </div>
+      <div id="extrap" class="warn hidden"></div>
+    </section>
+
+    <section class="block stats">
+      <div class="stat"><b id="s-water">—</b><span>площадь воды, км²</span></div>
+      <div class="stat"><b id="s-dry">—</b><span id="s-dry-label">суши прибавилось, км²</span></div>
+      <div class="stat"><b id="s-isl">—</b><span>островов осталось</span></div>
+      <div class="stat"><b id="s-isl-area">—</b><span>их площадь, км²</span></div>
+    </section>
+
+    <section class="block">
+      <label class="lbl">Слой</label>
+      <div class="tabs" id="layer-tabs">
+        <button data-layer="surface" class="on">Вода / суша</button>
+        <button data-layer="bathymetry">Дно</button>
+        <button data-layer="uncertainty">Погрешность</button>
+      </div>
+      <p class="hint" id="layer-hint"></p>
+    </section>
+
+    <section class="block" id="probe-block">
+      <label class="lbl">Точка</label>
+      <p class="hint">Кликните по карте, чтобы узнать, что модель знает о точке.</p>
+      <div id="probe" class="mono"></div>
+    </section>
+
+    <section class="block" id="valid-block">
+      <label class="lbl">Проверка модели</label>
+      <div id="validation" class="mono"></div>
+    </section>
+
+    <footer>
+      <p class="disclaim" id="disclaimer">—</p>
+      <p class="src">Landsat C2 L2 · DAHITI (Schwatke et al., 2015) · JRC GSW · OpenStreetMap ODbL</p>
+    </footer>
+  </aside>
+
+  <main id="map-wrap">
+    <div id="map"></div>
+    <div id="legend" class="legend"></div>
+    <div id="loading" class="loading hidden">считаю…</div>
+  </main>
+</div>
+<script src="vendor/maplibre-gl.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

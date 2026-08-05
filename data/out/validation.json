@@ -1,0 +1,83 @@
+{
+ "generated_by": "pipeline/04_validate.py",
+ "holdout": {
+  "holdout_years": [
+   1998,
+   2006,
+   2012,
+   2017,
+   2021
+  ],
+  "training_years_count": 26,
+  "per_year": [
+   {
+    "year": 1998,
+    "level_m": -26.424,
+    "pixel_agreement": 0.9887,
+    "mean_shoreline_displacement_m": 99.1
+   },
+   {
+    "year": 2006,
+    "level_m": -26.481,
+    "pixel_agreement": 0.987,
+    "mean_shoreline_displacement_m": 107.5
+   },
+   {
+    "year": 2012,
+    "level_m": -27.008,
+    "pixel_agreement": 0.9897,
+    "mean_shoreline_displacement_m": 83.0
+   },
+   {
+    "year": 2017,
+    "level_m": -27.436,
+    "pixel_agreement": 0.987,
+    "mean_shoreline_displacement_m": 126.0
+   },
+   {
+    "year": 2021,
+    "level_m": -27.903,
+    "pixel_agreement": 0.9803,
+    "mean_shoreline_displacement_m": 247.5
+   }
+  ],
+  "mean_agreement": 0.9865,
+  "mean_displacement_m": 132.6,
+  "pixel_size_m": 120
+ },
+ "jrc_cross_check": {
+  "source": "JRC/GSW1_4/YearlyHistory (Pekel et al., Nature, 2016)",
+  "per_year": [
+   {
+    "year": 2000,
+    "comparable_fraction": 0.6459,
+    "agreement": 0.9588
+   },
+   {
+    "year": 2010,
+    "comparable_fraction": 0.6478,
+    "agreement": 0.9531
+   },
+   {
+    "year": 2015,
+    "comparable_fraction": 0.6508,
+    "agreement": 0.9433
+   },
+   {
+    "year": 2021,
+    "comparable_fraction": 0.6516,
+    "agreement": 0.8749
+   }
+  ],
+  "mean_agreement": 0.9325
+ },
+ "etopo_comparison": {
+  "status": "ok",
+  "source": "NOAA/NGDC/ETOPO1 bedrock (включает промеры Caspian Environment Programme)",
+  "points": 436088,
+  "pearson": 0.1503,
+  "spearman": 0.3593,
+  "median_offset_m": 0.527,
+  "note": "Датумы ETOPO1 и DAHITI различаются, поэтому значим не сдвиг, а согласованность структуры. Разрешение ETOPO1 около 1,8 км против 120 м у TAYAZ."
+ }
+}

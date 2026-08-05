@@ -1,0 +1,38 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Установка зависимостей
+        run: |
+          pip install -r backend/requirements.txt
+          pip install pytest
+      - name: Тесты свойств модели
+        run: python -m pytest backend/tests -q
+      - name: Проверка синтаксиса пайплайна
+        run: python -m compileall -q pipeline backend
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Сборка образа
+        run: docker build -f backend/Dockerfile -t tayaz:ci .
+      - name: Контейнер поднимается и отвечает
+        run: |
+          docker run -d --name tayaz -p 8000:8000 tayaz:ci
+          for i in $(seq 1 30); do
+            if curl -fs http://localhost:8000/api/health; then exit 0; fi
+            sleep 2
+          done
+          docker logs tayaz
+          exit 1
