@@ -13,13 +13,13 @@ jobs:
         with:
           python-version: "3.12"
       - name: Установка зависимостей
-        run: |
-          pip install -r backend/requirements.txt
-          pip install pytest
+        # Отдельный файл, а не «requirements.txt плюс pytest»: TestClient
+        # жёстко импортирует httpx, и без него тесты падают на импорте.
+        run: pip install -r backend/requirements-dev.txt
       - name: Тесты свойств модели
         run: python -m pytest backend/tests -q
       - name: Проверка синтаксиса пайплайна
-        run: python -m compileall -q pipeline backend
+        run: python -m compileall -q pipeline backend scripts
 
   docker:
     runs-on: ubuntu-latest
@@ -27,12 +27,23 @@ jobs:
       - uses: actions/checkout@v4
       - name: Сборка образа
         run: docker build -f backend/Dockerfile -t tayaz:ci .
-      - name: Контейнер поднимается и отвечает
+      - name: Контейнер поднимается и отвечает РАБОЧИМ состоянием
+        # Проверяется не код ответа, а содержимое. /api/health отдаёт 200 и в
+        # деградированном состоянии — это сделано намеренно, чтобы комиссия
+        # видела причину вместо рестарт-цикла, но для CI такой ответ означает,
+        # что артефакты не доехали до образа, и проходить он не должен.
         run: |
           docker run -d --name tayaz -p 8000:8000 tayaz:ci
           for i in $(seq 1 30); do
-            if curl -fs http://localhost:8000/api/health; then exit 0; fi
+            body=$(curl -fs http://localhost:8000/api/health || true)
+            case "$body" in
+              *'"status":"ok"'*)
+                echo "$body"
+                exit 0
+                ;;
+            esac
             sleep 2
           done
+          echo "последний ответ: ${body:-нет ответа}"
           docker logs tayaz
           exit 1
