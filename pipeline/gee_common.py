@@ -223,13 +223,34 @@ def landsat_scene_count(year: int) -> int:
     return int(landsat_summer_collection(year).size().getInfo())
 
 
+# Порог, за которым скачивание автоматически режется на полосы. Ответ
+# getDownloadURL ограничен 48 МБ, а вызывающий заранее не знает ни числа бандов,
+# ни их типа: `check_against_etopo` тянет четырёхбайтовый рельеф, маски — два
+# однобайтовых банда. Поэтому порог задан в ПИКСЕЛЯХ из расчёта восьми байт на
+# пиксель — худший реалистичный случай, — и полосы подбираются под 32 МБ.
+_TILE_ABOVE_PIXELS = 12_000_000
+_TILE_TARGET_BYTES = 32_000_000
+_ASSUMED_BYTES_PER_PIXEL = 8
+
+
 def fetch_array(image, scale: int = SCALE_M, retries: int = 4) -> np.ndarray:
     """Скачивает изображение как numpy-массив через getDownloadURL(format=NPY).
 
     Возвращает structured array; вызывающий выбирает нужное поле по имени банда.
     Формат NPY выбран вместо GeoTIFF, чтобы не тащить в зависимости rasterio/GDAL:
     для предвычисления достаточно чистого numpy.
+
+    На больших областях скачивание режется на полосы АВТОМАТИЧЕСКИ. Полагаться на
+    то, что каждый вызывающий вспомнит про лимит, нельзя: отказ приходит на
+    середине многочасового прогона и выглядит как «HTTP Error 400».
     """
+    grid = target_grid()
+    if grid.height * grid.width > _TILE_ABOVE_PIXELS:
+        rows = max(
+            1, _TILE_TARGET_BYTES // (grid.width * _ASSUMED_BYTES_PER_PIXEL)
+        )
+        return fetch_array_tiled(image, rows_per_tile=rows, scale=scale)
+
     last_error: Optional[Exception] = None
     detail = ""
     for attempt in range(retries):
