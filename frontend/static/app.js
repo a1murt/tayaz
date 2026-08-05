@@ -1,8 +1,10 @@
 /*
  * TAYAZ — клиент.
  *
- * Главный экран — измеренное смещение береговой линии по сегментам за
- * десятилетие. Это единственная величина, которая измеряется честно: в разности
+ * Главный экран — измеренное смещение береговой линии по сегментам побережья.
+ * Пролёт ряда берётся ИЗ ОТВЕТА (summary.span_years), а не зашит словом
+ * «десятилетие»: окно наблюдений задаётся при сборке слоя и сейчас равно девяти
+ * годам. Это единственная величина, которая измеряется честно: в разности
  * двух положений уреза высотный датум сокращается тождественно, поэтому число не
  * зависит от того, в какой системе высот его читают. Восстановленная поверхность
  * осушения и ползунок уровня остались, но убраны во вторичную вкладку: они
@@ -25,7 +27,7 @@ const STRINGS = {
   ru: {
     brand_native: "Таяз",
     tagline:
-      "Измеренное смещение береговой линии по сегментам побережья за десятилетие. " +
+      "Измеренное смещение береговой линии по сегментам побережья. " +
       "Казахстанский сектор Каспийского моря, 30 лет спутниковых наблюдений.",
 
     tab_shift: "Смещение берега",
@@ -46,19 +48,22 @@ const STRINGS = {
     segment_title: "Сегмент",
     segment_hint: "Кликните по сегменту на карте.",
     segment_empty: "Сегмент не выбран.",
-    seg_per_decade: "за десятилетие",
+    seg_per_span: "за {span} лет",
     seg_ci: "доверительный интервал 95%",
     seg_rate: "темп",
     seg_rate_unit: "м/год",
     seg_years: "лет в ряду",
     seg_window: "годы окна",
-    seg_length: "длина берега в сегменте",
+    seg_boundary: "пикселей уреза, медиана по годам",
     seg_observed: "смещение, наблюдённое за окно",
     seg_significant_yes: "Значимо: доверительный интервал уже измеренной величины.",
     seg_significant_no:
       "Незначимо: доверительный интервал шире измеренной величины. " +
       "Сегмент не выдаётся как измерение.",
     seg_negative: "Величина отрицательная: урез сместился в сторону суши.",
+    seg_partial:
+      "Собственное окно сегмента короче общего: величина получена умножением " +
+      "наклона на полный пролёт ряда, поэтому частично экстраполирована.",
 
     method_title: "Методика",
     method_fallback:
@@ -66,7 +71,7 @@ const STRINGS = {
       "В разности высотный датум сокращается, поэтому величина не требует " +
       "пересчёта между шкалой альтиметрии и Балтийской системой высот.",
 
-    legend_title: "Смещение за десятилетие",
+    legend_title: "Смещение за {span} лет",
     legend_unit: "м",
     legend_classes_note: "классы по медиане и p90 из сводки",
     legend_upto: "до",
@@ -155,6 +160,23 @@ const STRINGS = {
 
 const LANG = "ru";
 const t = (key) => STRINGS[LANG][key];
+
+/**
+ * Подставляет пролёт ряда в подпись величины.
+ *
+ * Пролёт — это разность крайних годов окна, и он приходит в сводке слоя. Раньше
+ * подписи говорили «за десятилетие», хотя окно охватывает девять лет: подпись
+ * округляла величину, которую сама же и называет. Если сводки нет, подставлять
+ * нечего — тогда остаётся нейтральная формулировка без числа, а не выдуманное
+ * «10».
+ */
+function spanLabel(template) {
+  const span = Number(state?.shift?.summary?.span_years);
+  if (!Number.isFinite(span) || span <= 0) {
+    return template.replace(" за {span} лет", "").replace("за {span} лет", "за окно наблюдений");
+  }
+  return template.replace("{span}", String(span));
+}
 
 // --- цвета шкалы ------------------------------------------------------------
 // Совпадают с переменными в style.css: легенда в панели и слой на карте должны
@@ -302,13 +324,13 @@ function parseShift(payload) {
   // модулю, знак показывается в карточке) и индекс для подсветки выбранного.
   features.forEach((feature, index) => {
     const props = feature.properties || (feature.properties = {});
-    const shift = Number(props.shift_10y_m);
+    const shift = Number(props.shift_m);
     props._mag = Number.isFinite(shift) ? Math.abs(shift) : 0;
     props._i = index;
   });
 
-  const median = summary ? Number(summary.shift_10y_median_m) : NaN;
-  const p90 = summary ? Number(summary.shift_10y_p90_m) : NaN;
+  const median = summary ? Number(summary.shift_median_m) : NaN;
+  const p90 = summary ? Number(summary.shift_p90_m) : NaN;
   const breaks =
     Number.isFinite(median) && Number.isFinite(p90) && p90 > median && median > 0
       ? [median, p90]
@@ -430,9 +452,9 @@ function renderShiftSummary() {
 
   replace(
     stats,
-    statTile(fmt(summary.shift_10y_median_m), t("stat_median")),
-    statTile(fmt(summary.shift_10y_p90_m), t("stat_p90")),
-    statTile(fmt(summary.shift_10y_max_m), t("stat_max")),
+    statTile(fmt(summary.shift_median_m), t("stat_median")),
+    statTile(fmt(summary.shift_p90_m), t("stat_p90")),
+    statTile(fmt(summary.shift_max_m), t("stat_max")),
     statTile(share, t("stat_significant"))
   );
 
@@ -465,7 +487,7 @@ function renderSegmentCard(props) {
   }
 
   card.className = "card";
-  const shift = Number(props.shift_10y_m);
+  const shift = Number(props.shift_m);
   const significant = props.significant === true || props.significant === "true";
 
   const rows = el("dl");
@@ -484,7 +506,13 @@ function renderSegmentCard(props) {
   if (props.year_from && props.year_to) {
     addRow(t("seg_window"), `${props.year_from}–${props.year_to}`);
   }
-  addRow(t("seg_length"), `${fmt(props.shore_length_km, 2)} ${t("unit_km")}`);
+  // Не «длина берега»: прежний оценщик считал её числом переходов между
+  // пикселями и скакал между годами в 2,5 раза на изрезанном берегу. Здесь
+  // показано то, на чём фактически держится оценка сегмента, — сколько
+  // пикселей уреза в него попало.
+  if (Number.isFinite(Number(props.boundary_px_median))) {
+    addRow(t("seg_boundary"), fmt(props.boundary_px_median));
+  }
   if (Number.isFinite(Number(props.observed_total_m))) {
     addRow(t("seg_observed"), `${fmt(props.observed_total_m)} ${t("unit_m")}`);
   }
@@ -492,7 +520,7 @@ function renderSegmentCard(props) {
   const nodes = [
     el("div", { cls: "headline" }, [
       document.createTextNode(`${fmt(shift)} ${t("unit_m")}`),
-      el("small", { text: t("seg_per_decade") }),
+      el("small", { text: spanLabel(t("seg_per_span")) }),
     ]),
     rows,
     el("div", {
@@ -502,6 +530,17 @@ function renderSegmentCard(props) {
   ];
   if (Number.isFinite(shift) && shift < 0) {
     nodes.push(el("div", { cls: "flag", text: t("seg_negative") }));
+  }
+
+  // Смещение считается как наклон, умноженный на ОБЩИЙ пролёт окна, — иначе
+  // сегменты нельзя было бы сравнивать между собой. Но если сегмент наблюдался
+  // не все эти годы, часть величины получена продлением наклона за пределы
+  // собственных наблюдений, и об этом обязано быть сказано в карточке, а не
+  // только в методике.
+  const own = Number(props.year_to) - Number(props.year_from);
+  const span = Number(props.span_years);
+  if (Number.isFinite(own) && Number.isFinite(span) && own < span) {
+    nodes.push(el("div", { cls: "flag", text: t("seg_partial") }));
   }
 
   replace(card, ...nodes);
@@ -514,7 +553,7 @@ function renderShiftLegend() {
   const nodes = [
     el("div", {
       cls: "legend-title",
-      text: `${t("legend_title")}, ${t("legend_unit")}`,
+      text: `${spanLabel(t("legend_title"))}, ${t("legend_unit")}`,
     }),
   ];
 

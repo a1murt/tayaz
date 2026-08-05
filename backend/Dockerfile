@@ -8,6 +8,12 @@ RUN pip install --no-cache-dir -r requirements.txt
 COPY backend /app/backend
 COPY frontend/static /app/frontend/static
 COPY data /app/data
+# Пайплайн копируется НЕ ради возможности пересчёта — для него нужен Earth
+# Engine, которого в образе нет. Дело в одном модуле: backend/app/model.py
+# берёт из pipeline/geo.py привязку растра к координатам. Без этого каталога
+# приложение падает на импорте, а не деградирует: обёртка вокруг загрузки
+# модели ловит отсутствие артефактов, но не отсутствие модуля.
+COPY pipeline /app/pipeline
 
 # Непривилегированный пользователь: контейнеру не нужен root.
 RUN useradd --create-home --uid 10001 tayaz && chown -R tayaz /app
