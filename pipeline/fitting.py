@@ -63,14 +63,25 @@ def tolerance_from_fit_quality(
     В обратную сторону работает конечность ряда: у края шкалы блуждание обрывается
     раньше, чем успевает уйти вниз, и там интервал консервативен.
     """
-    p = (best_err.astype(np.float64) + 0.5) / (n_valid.astype(np.float64) + 1.0)
+    # float32, а не float64: на расширенной области каждый временный массив
+    # такого размера стоит 175 МБ против 88, а их здесь три. Точности с избытком —
+    # результат всё равно округляется вверх до целого числа наблюдений.
+    p = (best_err.astype(np.float32) + np.float32(0.5)) / (
+        n_valid.astype(np.float32) + np.float32(1.0)
+    )
     # Верхняя граница 0,45: при p >= 0.5 сноса нет, блуждание возвратно и
     # интервал не определён. Такие пиксели всё равно отсеиваются MAX_FIT_ERRORS.
-    p = np.clip(p, 1e-6, 0.45)
-    rho = p / (1.0 - p)
-    target = 1.0 - np.sqrt(confidence)
-    delta = np.log(target) / np.log(rho) - 1.0
-    return np.ceil(np.maximum(delta, 0.0)).astype(np.int16)
+    np.clip(p, 1e-6, 0.45, out=p)
+
+    # Дальше всё считается на месте: каждый новый временный массив такого
+    # размера — ещё 88 МБ, а промежуточные значения нигде больше не нужны.
+    rho = p / (np.float32(1.0) - p)
+    np.log(rho, out=rho)
+    delta = np.full_like(rho, np.log(np.float32(1.0 - np.sqrt(confidence))))
+    delta /= rho
+    delta -= np.float32(1.0)
+    np.maximum(delta, 0.0, out=delta)
+    return np.ceil(delta).astype(np.int16)
 
 
 def fit_drying_level(stack: np.ndarray, levels: np.ndarray) -> dict[str, np.ndarray]:

@@ -50,6 +50,11 @@ MASK_DIR = (
 # числа частей не зависит (см. gee_common.landsat_water_sum_count).
 CHUNKS = int(os.getenv("TAYAZ_CHUNKS", "4"))
 
+# Высота полосы при скачивании, пикселей. Ноль — качать целиком (прежнее
+# поведение). На расширенной области цельный запрос даёт 43,8 МБ при лимите
+# ответа 48 МБ, то есть работает без запаса.
+TILE_ROWS = int(os.getenv("TAYAZ_TILE_ROWS", "0"))
+
 
 def build_year_mask(year: int) -> np.ndarray:
     """Годовая маска, собранная из частей летнего окна.
@@ -62,7 +67,13 @@ def build_year_mask(year: int) -> np.ndarray:
         image = G.landsat_water_sum_count(year, chunk, CHUNKS)
         if image is None:  # в этой части окна сцен нет
             continue
-        arr = G.fetch_array(image)
+        # Нарезка на полосы: ответ getDownloadURL ограничен 48 МБ, и на
+        # расширенной области цельный запрос упирается в лимит.
+        arr = (
+            G.fetch_array_tiled(image, rows_per_tile=TILE_ROWS)
+            if TILE_ROWS
+            else G.fetch_array(image)
+        )
         part_sum = arr["water_sum"].astype(np.uint32)
         part_count = arr["count"].astype(np.uint32)
         if part_count.max() >= 255:

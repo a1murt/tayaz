@@ -30,16 +30,20 @@ from typing import Optional
 import numpy as np
 
 # --- Область интереса -------------------------------------------------------
-# Северо-восточное мелководье казахстанского сектора: залив Северный Култук,
-# полуостров Тюб-Караган, острова Тюленьего архипелага. Именно здесь отступление
-# берега максимально (30-40 км по данным КазНИИ Каспийского моря) и именно здесь
-# расположен государственный природный резерват «Каспий итбалығы».
+# v3 покрывает ВСЁ казахстанское побережье Каспия.
+#
+# Границы получены не на глаз, а из данных: граница Казахстана (USDOS/LSIB_SIMPLE)
+# в западном секторе идёт по берегу, поэтому её охват и есть побережье. Замер по
+# широтам дал западную кромку суши от 48,54 в.д. на севере (устье Урала, стык с
+# Россией) до 52,67 в.д. на юге (стык с Туркменистаном), а южная оконечность
+# территории — 41,25 с.ш. Границы ниже взяты с запасом от этих значений.
+#
 # v1 (50.4, 44.2, 53.2, 46.3) обрезала явление: 23% обнажившейся полосы упиралось
-# в восточный край кадра, а Актау, водозаборы МАЭК, Баутино и Форт-Шевченко лежали
-# за его пределами. v2 расширена на восток (Северный Култук целиком), на юг (Актау
-# и МАЭК) и на запад (Тюб-Караган, Баутино).
+# в восточный край кадра. v2 (49.8, 43.4, 54.0, 46.6) добавила Северный Култук,
+# Актау и Тюб-Караган, но всё ещё резала берег: 29 сегментов из 606 упирались в
+# край сетки, а южнее области оставалось около 89 км побережья.
 AOI_BOUNDS = tuple(
-    float(x) for x in os.getenv("TAYAZ_AOI", "49.8,43.4,54.0,46.6").split(",")
+    float(x) for x in os.getenv("TAYAZ_AOI", "48.6,41.2,54.2,47.2").split(",")
 )  # lon_min, lat_min, lon_max, lat_max
 
 # UTM zone 39N — метрическая проекция, квадратные пиксели.
@@ -252,6 +256,103 @@ def fetch_array(image, scale: int = SCALE_M, retries: int = 4) -> np.ndarray:
         except (urllib.error.URLError, OSError) as exc:
             last_error = exc
             # GEE отдаёт 429/500 при перегрузке — экспоненциальная пауза.
+            time.sleep(4 * (attempt + 1))
+    raise RuntimeError(
+        f"не удалось скачать растр: {last_error}"
+        + (f" | ответ Earth Engine: {detail}" if detail else "")
+    ) from last_error
+
+
+def target_grid():
+    """Сетка целевого растра — та же, что у `pipeline/geo.Grid`.
+
+    Нужна, чтобы нарезка на полосы шла ПО СЕТКЕ, а не по градусам: только так
+    полосы стыкуются без шва.
+    """
+    import sys
+    from pathlib import Path as _Path
+
+    sys.path.insert(0, str(_Path(__file__).resolve().parent))
+    from geo import Grid  # noqa: E402
+
+    lon_min, lat_min, lon_max, lat_max = AOI_BOUNDS
+    return Grid(
+        {"lon_min": lon_min, "lat_min": lat_min, "lon_max": lon_max, "lat_max": lat_max},
+        CRS,
+        SCALE_M,
+    )
+
+
+def fetch_array_tiled(image, rows_per_tile: int = 1200, scale: int = SCALE_M) -> np.ndarray:
+    """Скачивание растра горизонтальными полосами со сшивкой.
+
+    ЗАЧЕМ. Ответ `getDownloadURL` ограничен 48 МБ. На расширенной области два
+    однобайтовых банда по 21,9 млн пикселей дают 43,8 МБ — формально проходит,
+    но запас в четыре мегабайта означает, что первый же лишний банд или чуть
+    большая область упрутся в отказ, причём на середине многочасового прогона.
+
+    ПОЧЕМУ ПОЛОСЫ ЗАДАЮТСЯ В МЕТРАХ, А НЕ В ГРАДУСАХ. Earth Engine привязывает
+    начало отсчёта к кратному шагу сетки в СВОЕЙ проекции. Прямоугольник в
+    градусах у каждой полосы получил бы собственный габарит в UTM и собственное
+    округление — полосы разъехались бы на пиксель, и шов был бы виден только на
+    готовой карте. Границы полос берутся кратными шагу от начала общей сетки,
+    поэтому стыковка точная по построению, и это проверяется формой результата.
+    """
+    import ee
+
+    grid = target_grid()
+    result = None
+
+    for row0 in range(0, grid.height, rows_per_tile):
+        rows = min(rows_per_tile, grid.height - row0)
+        north = grid.origin_north - row0 * scale
+        south = north - rows * scale
+        east = grid.origin_east + grid.width * scale
+
+        # geodesic=False — прямоугольник в плоских координатах проекции.
+        strip = ee.Geometry.Rectangle(
+            [grid.origin_east, south, east, north], CRS, False
+        )
+        url_image = image.clip(strip)
+        raw = _download(url_image, strip, scale)
+
+        if result is None:
+            result = np.empty((grid.height, grid.width), dtype=raw.dtype)
+        if raw.shape != (rows, grid.width):
+            raise RuntimeError(
+                f"полоса {row0}:{row0 + rows} пришла в форме {raw.shape}, "
+                f"ожидалось {(rows, grid.width)} — нарезка разъехалась с сеткой"
+            )
+        result[row0 : row0 + rows] = raw
+        print(f"    полоса {row0}:{row0 + rows} из {grid.height}")
+
+    if result is None:
+        raise RuntimeError("нарезка не дала ни одной полосы")
+    return result
+
+
+def _download(image, region, scale: int, retries: int = 4) -> np.ndarray:
+    """Одно скачивание с повторами. Вынесено, чтобы им пользовалась и нарезка."""
+    last_error: Optional[Exception] = None
+    detail = ""
+    for attempt in range(retries):
+        try:
+            url = image.getDownloadURL(
+                {"region": region, "scale": scale, "crs": CRS, "format": "NPY"}
+            )
+            raw = urllib.request.urlopen(url, timeout=900).read()
+            return np.load(io.BytesIO(raw))
+        except urllib.error.HTTPError as exc:
+            try:
+                detail = exc.read().decode("utf-8", "replace")[:400]
+            except Exception:  # noqa: BLE001
+                detail = ""
+            last_error = exc
+            if exc.code == 400:
+                break
+            time.sleep(4 * (attempt + 1))
+        except (urllib.error.URLError, OSError) as exc:
+            last_error = exc
             time.sleep(4 * (attempt + 1))
     raise RuntimeError(
         f"не удалось скачать растр: {last_error}"
