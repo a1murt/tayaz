@@ -20,6 +20,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
 import time
 from pathlib import Path
@@ -33,7 +34,9 @@ import gee_common as G  # noqa: E402
 # 2026 — текущий год; летнее окно неполное, но сцен достаточно.
 YEARS = list(range(1992, 2027))
 
-MASK_DIR = G.RAW_DIR / "masks"
+# Маски раскладываются по подкаталогу области интереса: смена AOI не должна
+# молча смешивать растры разной геометрии в одной папке.
+MASK_DIR = G.RAW_DIR / f"masks_{os.getenv('TAYAZ_AOI_NAME', 'v2')}"
 
 
 def build_mask_image(year: int):
@@ -56,15 +59,10 @@ def main() -> int:
 
     G.init_ee()
 
-    index: dict[str, dict] = {}
-    index_path = MASK_DIR / "index.json"
-    if index_path.exists():
-        index = json.loads(index_path.read_text(encoding="utf-8"))
-
     for year in years:
         target = MASK_DIR / f"water_{year}.npy"
         if target.exists() and not args.force:
-            print(f"{year}: уже есть, пропуск")
+            print(f"{year}: уже есть, пропуск", flush=True)
             continue
 
         started = time.time()
@@ -72,7 +70,15 @@ def main() -> int:
         arr = G.fetch_array(build_mask_image(year))
         water = arr["water"] if arr.dtype.names else arr
 
-        np.save(target, water)
+        # Пишем через временный файл и переименовываем: при обрыве посреди записи
+        # не остаётся усечённого .npy, который потом молча испортит стек.
+        # np.save дописывает расширение .npy, если имя им не заканчивается,
+        # поэтому пишем через файловый объект — иначе временный файл создаётся
+        # под другим именем и переименование падает.
+        tmp = target.with_suffix(".part")
+        with tmp.open("wb") as handle:
+            np.save(handle, water)
+        tmp.replace(target)
 
         valid = water != 255
         stats = {
@@ -83,15 +89,21 @@ def main() -> int:
             "water_fraction_of_valid": round(float((water[valid] == 1).mean()), 4),
             "seconds": round(time.time() - started, 1),
         }
-        index[str(year)] = stats
-        index_path.write_text(json.dumps(index, indent=1, ensure_ascii=False), encoding="utf-8")
+        # Сводка по каждому году — отдельным файлом рядом с растром. Общий index.json
+        # был бы точкой гонки: экспорт запускается несколькими воркерами
+        # параллельно, и они затирали бы записи друг друга.
+        target.with_suffix(".json").write_text(
+            json.dumps(stats, ensure_ascii=False), encoding="utf-8"
+        )
 
         print(
             f"{year}: сцен={scenes:3d} валидных={stats['valid_fraction']*100:5.1f}% "
-            f"вода={stats['water_fraction_of_valid']*100:5.1f}% ({stats['seconds']}с)"
+            f"вода={stats['water_fraction_of_valid']*100:5.1f}% ({stats['seconds']}с)",
+            flush=True,
         )
 
-    print(f"\nготово: {len(index)} лет в {MASK_DIR}")
+    done = len(list(MASK_DIR.glob("water_*.npy")))
+    print(f"\nготово: {done} лет в {MASK_DIR}", flush=True)
     return 0
 
 

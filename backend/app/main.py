@@ -61,11 +61,15 @@ def model() -> Tayaz:
 def health() -> dict:
     if _model is None:
         return {"status": "degraded", "reason": _load_error}
+    provenance = _model.provenance()
     return {
         "status": "ok",
         "grid": [int(x) for x in _model.drying_level.shape],
         "training_years": len(_model.meta["training_years"]),
         "resolved_fraction": _model.meta["resolved_fraction"],
+        "method_version": provenance.get("method_version"),
+        "fingerprint": provenance.get("fingerprint"),
+        "provenance_available": provenance["available"],
     }
 
 
@@ -74,6 +78,7 @@ def meta() -> dict:
     tayaz = model()
     return {
         **tayaz.meta,
+        "provenance": tayaz.provenance(),
         "base_year": tayaz.base_year,
         "base_level": tayaz.base_level,
         "disclaimer": (
@@ -87,6 +92,12 @@ def meta() -> dict:
             "сценарии заданы приращением уровня, а не абсолютной отметкой."
         ),
     }
+
+
+@app.get("/api/provenance")
+def provenance() -> dict:
+    """Из чего собран артефакт: входы, версии, отпечаток, время сборки."""
+    return model().provenance()
 
 
 @app.get("/api/scenarios")

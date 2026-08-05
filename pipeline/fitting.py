@@ -27,42 +27,55 @@ def fit_drying_level(stack: np.ndarray, levels: np.ndarray) -> dict[str, np.ndar
 
     Возвращает отметку осушения по каждому пикселю и её неопределённость.
     """
-    order = np.argsort(levels)  # по возрастанию уровня
+    # Порядок по возрастанию уровня применяется ИНДЕКСОМ, а не пересборкой стека:
+    # stack[order] создаёт полную копию (283 МБ на расширенной сетке), тогда как
+    # алгоритм всё равно обращается к годам по одному.
+    order = np.argsort(levels)
     levels_sorted = levels[order]
-    stack = stack[order]
 
     n_obs, height, width = stack.shape
     if n_obs < 3:
         raise ValueError("нужно минимум три года наблюдений")
 
-    is_water = stack == 1
-    is_dry = stack == 0
-    n_valid = (is_water | is_dry).sum(axis=0).astype(np.uint8)
+    # Булевы срезы «вода» и «суша» берутся по одному году за раз и не
+    # материализуются целиком. На сетке 2750x2960 полный булев стек за 35 лет —
+    # это 283 МБ, а их нужно было два; при расширении области интереса это
+    # утраивало пиковую память без всякой нужды: алгоритму на каждом шаге
+    # достаточно одного среза.
+    n_valid = np.zeros((height, width), np.uint8)
+    errors = np.zeros((height, width), np.int16)
+    for k in range(n_obs):
+        year = stack[order[k]]
+        dry_k = year == 0
+        # ошибки(0): все наблюдения отнесены к воде, ошибочны все наблюдения «суша»
+        errors += dry_k
+        n_valid += dry_k | (year == 1)
 
-    # ошибки(k) = «вода» среди k самых низких уровней + «суша» среди остальных.
-    # При k = 0 все наблюдения отнесены к воде, ошибочны все наблюдения «суша».
-    errors = is_dry.sum(axis=0).astype(np.int16)
-
+    initial_errors = errors.copy()
     best_err = errors.copy()
     best_k = np.zeros((height, width), np.int16)
 
     for k in range(1, n_obs + 1):
         # переносим k-е наблюдение (индекс k-1) на «сухую» сторону разреза
-        errors = errors + is_water[k - 1].astype(np.int16) - is_dry[k - 1].astype(np.int16)
+        year = stack[order[k - 1]]
+        errors += (year == 1)
+        errors -= (year == 0)
         improved = errors < best_err
-        best_err = np.where(improved, errors, best_err)
-        best_k = np.where(improved, np.int16(k), best_k)
+        np.copyto(best_err, errors, where=improved)
+        np.copyto(best_k, np.int16(k), where=improved)
 
     # Второй проход: границы множества почти оптимальных разрезов (ошибка <= min+1).
-    tolerance = (best_err + 1).astype(np.int16)
-    errors = is_dry.sum(axis=0).astype(np.int16)
+    tolerance = best_err + 1
+    errors = initial_errors
     near_lo = np.where(errors <= tolerance, np.int16(0), np.int16(n_obs + 1))
     near_hi = np.where(errors <= tolerance, np.int16(0), np.int16(-1))
     for k in range(1, n_obs + 1):
-        errors = errors + is_water[k - 1].astype(np.int16) - is_dry[k - 1].astype(np.int16)
+        year = stack[order[k - 1]]
+        errors += (year == 1)
+        errors -= (year == 0)
         good = errors <= tolerance
-        near_lo = np.where(good & (np.int16(k) < near_lo), np.int16(k), near_lo)
-        near_hi = np.where(good & (np.int16(k) > near_hi), np.int16(k), near_hi)
+        np.copyto(near_lo, np.int16(k), where=good & (np.int16(k) < near_lo))
+        np.copyto(near_hi, np.int16(k), where=good & (np.int16(k) > near_hi))
 
     # Разрез k: k самых низких уровней — суша, остальные — вода. Отметка осушения
     # лежит между levels_sorted[k-1] и levels_sorted[k]; берём середину.

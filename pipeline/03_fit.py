@@ -39,6 +39,7 @@ from __future__ import annotations
 import argparse
 import csv
 import json
+import os
 import sys
 import time
 from pathlib import Path
@@ -48,8 +49,10 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import gee_common as G  # noqa: E402
 from fitting import fit_drying_level  # noqa: E402
+from provenance import METHOD_VERSION, build_manifest  # noqa: E402
 
-MASK_DIR = G.RAW_DIR / "masks"
+# Каталог масок соответствует области интереса (см. 02_masks.py).
+MASK_DIR = G.RAW_DIR / f"masks_{os.getenv('TAYAZ_AOI_NAME', 'v2')}"
 NODATA = 255
 
 
@@ -146,9 +149,29 @@ def main() -> int:
             },
         }
     )
+    # Паспорт сборки: из каких именно файлов, какой версией методики и когда
+    # получен артефакт. Без него опубликованные числа невоспроизводимы.
+    manifest = build_manifest(
+        mask_paths=[MASK_DIR / f"water_{year}.npy" for year in years],
+        level_csv=G.ROOT / "data" / "level_annual.csv",
+        aoi=G.AOI_BOUNDS,
+        scale_m=G.SCALE_M,
+        crs=G.CRS,
+        training_years=years,
+        extra={"holdout_years": sorted(args.holdout)},
+    )
+    (G.OUT_DIR / f"manifest{suffix}.json").write_text(
+        json.dumps(manifest, indent=1, ensure_ascii=False), encoding="utf-8"
+    )
+    meta["method_version"] = METHOD_VERSION
+    meta["fingerprint"] = manifest["fingerprint"]
+    meta["built_at_utc"] = manifest["built_at_utc"]
+
     (G.OUT_DIR / f"fit_meta{suffix}.json").write_text(
         json.dumps(meta, indent=1, ensure_ascii=False), encoding="utf-8"
     )
+
+    print(f"отпечаток входов: {manifest['fingerprint'][:16]}, методика {METHOD_VERSION}")
 
     area_resolved = resolved.sum() * meta["pixel_area_km2"]
     print(f"\nразрешено отметок: {resolved.sum():,} пикселей "

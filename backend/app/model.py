@@ -11,7 +11,6 @@ from __future__ import annotations
 
 import json
 from dataclasses import dataclass
-from functools import lru_cache
 from pathlib import Path
 
 import numpy as np
@@ -48,6 +47,10 @@ def _trend_drops(rate_m_per_year: float, until: int, base_year: int) -> dict[int
 
 
 class Tayaz:
+    # Сколько уровней держать в кэше островов. Результат весит килобайты,
+    # поэтому ограничение щедрое; важно лишь то, что оно есть.
+    _ISLANDS_CACHE_MAX = 256
+
     def __init__(self, bundle_path: Path | None = None, meta_path: Path | None = None) -> None:
         bundle_path = bundle_path or OUT_DIR / "fit.npz"
         meta_path = meta_path or OUT_DIR / "fit_meta.json"
@@ -67,6 +70,17 @@ class Tayaz:
         self.always_dry: np.ndarray = bundle["always_dry"]
         self.meta: dict = json.loads(meta_path.read_text(encoding="utf-8"))
 
+        # Паспорт сборки. Его отсутствие не мешает работе, но фиксируется явно:
+        # артефакт без происхождения нельзя выдавать за проверяемый результат.
+        manifest_path = bundle_path.with_name(
+            bundle_path.name.replace("fit", "manifest").replace(".npz", ".json")
+        )
+        self.manifest: dict | None = (
+            json.loads(manifest_path.read_text(encoding="utf-8"))
+            if manifest_path.exists()
+            else None
+        )
+
         self.level_min = float(self.meta["level_min"])
         self.level_max = float(self.meta["level_max"])
 
@@ -84,6 +98,9 @@ class Tayaz:
         self.pixel_km2 = float(self.meta["pixel_area_km2"])
 
         self._resolved = np.isfinite(self.drying_level)
+
+        # Кэш результатов по островам: ключ — уровень в миллиметрах.
+        self._islands_cache: dict[int, list[dict]] = {}
 
     # --- сценарии ----------------------------------------------------------
     def scenarios(self) -> list[Scenario]:
@@ -242,49 +259,70 @@ class Tayaz:
         }
 
     # --- острова -----------------------------------------------------------
-    @lru_cache(maxsize=64)
-    def _land_labels(self, level_key: int):
-        level = level_key / 1000.0
-        land = ~self.water_mask(level)
-        labels, count = ndimage.label(land)
-        return labels, count
+    def _island_cache_get(self, key: int) -> list[dict] | None:
+        return self._islands_cache.get(key)
+
+    def _island_cache_put(self, key: int, value: list[dict]) -> None:
+        # Кэшируем ГОТОВЫЙ РЕЗУЛЬТАТ (десятки словарей), а не растр меток.
+        # Растр меток на сетке 2750x2960 — это 32 МБ int32 на каждый уровень;
+        # прежний lru_cache(64) на растрах давал до 2 ГБ резидентной памяти и
+        # укладывал контейнер. Результат весит килобайты.
+        if len(self._islands_cache) >= self._ISLANDS_CACHE_MAX:
+            self._islands_cache.pop(next(iter(self._islands_cache)))
+        self._islands_cache[key] = value
 
     def islands(self, level: float) -> list[dict]:
         """Связные области суши, не соединённые с материком, на заданном уровне.
 
-        Материком считается компонента, касающаяся края AOI и имеющая
-        наибольшую площадь: суша за границей кадра заведомо продолжается.
+        Материком считается компонента, касающаяся края AOI и имеющая наибольшую
+        площадь: суша за границей кадра заведомо продолжается.
         """
-        labels, count = self._land_labels(int(round(level * 1000)))
+        key = int(round(level * 1000))
+        cached = self._island_cache_get(key)
+        if cached is not None:
+            return cached
+
+        land = ~self.water_mask(level)
+        labels, count = ndimage.label(land)
         if count == 0:
+            self._island_cache_put(key, [])
             return []
 
         sizes = np.bincount(labels.ravel())
         sizes[0] = 0
 
-        edge = np.concatenate(
-            [labels[0, :], labels[-1, :], labels[:, 0], labels[:, -1]]
-        )
-        edge_labels = set(np.unique(edge)) - {0}
-        mainland = max(edge_labels, key=lambda lbl: sizes[lbl]) if edge_labels else None
+        edge = np.concatenate([labels[0, :], labels[-1, :], labels[:, 0], labels[:, -1]])
+        edge_labels = np.unique(edge)
+        edge_labels = edge_labels[edge_labels != 0]
+        mainland = int(edge_labels[np.argmax(sizes[edge_labels])]) if edge_labels.size else -1
 
-        result = []
-        for label in range(1, count + 1):
-            if label == mainland:
-                continue
-            area = float(sizes[label] * self.pixel_km2)
-            if area < MIN_ISLAND_KM2:
-                continue
-            ys, xs = np.where(labels == label)
-            result.append(
-                {
-                    "id": int(label),
-                    "area_km2": round(area, 2),
-                    "centroid_px": [int(xs.mean()), int(ys.mean())],
-                    "centroid_lonlat": self.pixel_to_lonlat(xs.mean(), ys.mean()),
-                }
-            )
+        # Отбираем кандидатов ДО прохода по пикселям: центроиды считаются одним
+        # вызовом ndimage для всего списка сразу, вместо np.where на каждый
+        # остров (прежний вариант делал O(островов * пикселей) работы и на
+        # расширенной сетке занимал минуты).
+        min_pixels = MIN_ISLAND_KM2 / self.pixel_km2
+        candidates = [
+            lbl
+            for lbl in range(1, count + 1)
+            if lbl != mainland and sizes[lbl] >= min_pixels
+        ]
+        if not candidates:
+            self._island_cache_put(key, [])
+            return []
+
+        centroids = ndimage.center_of_mass(land, labels, candidates)
+
+        result = [
+            {
+                "id": int(lbl),
+                "area_km2": round(float(sizes[lbl] * self.pixel_km2), 2),
+                "centroid_px": [int(cx), int(cy)],
+                "centroid_lonlat": self.pixel_to_lonlat(cx, cy),
+            }
+            for lbl, (cy, cx) in zip(candidates, centroids)
+        ]
         result.sort(key=lambda item: -item["area_km2"])
+        self._island_cache_put(key, result)
         return result
 
     def pixel_to_lonlat(self, x: float, y: float) -> list[float]:
@@ -311,6 +349,29 @@ class Tayaz:
         return int(x), int(y)
 
     # --- объекты -----------------------------------------------------------
+    def provenance(self) -> dict:
+        """Происхождение артефакта в форме, пригодной для показа и ссылки."""
+        if not self.manifest:
+            return {
+                "available": False,
+                "note": (
+                    "паспорт сборки отсутствует: артефакт собран версией пайплайна "
+                    "без учёта происхождения, воспроизводимость не гарантирована"
+                ),
+            }
+        return {
+            "available": True,
+            "method_version": self.manifest.get("method_version"),
+            "fingerprint": self.manifest.get("fingerprint"),
+            "built_at_utc": self.manifest.get("built_at_utc"),
+            "git_commit": self.manifest.get("git_commit"),
+            "grid": self.manifest.get("grid"),
+            "input_count": len(self.manifest.get("masks", [])),
+            "level_series": self.manifest.get("level_series"),
+            "sources": self.manifest.get("sources"),
+            "packages": self.manifest.get("packages"),
+        }
+
     def probe(self, lon: float, lat: float) -> dict:
         """Что модель знает про конкретную точку."""
         pixel = self.lonlat_to_pixel(lon, lat)
