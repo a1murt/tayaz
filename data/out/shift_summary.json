@@ -10,37 +10,146 @@
  "span_years": 9,
  "segment_km": 5.0,
  "segments_total": 606,
- "segments_significant": 187,
+ "segments_significant": 192,
  "segments_exceeding_cell": 0,
  "segments_at_grid_edge": 29,
+ "segments_reference_gap": 25,
  "segments_outside_kazakhstan": 0,
  "segments_country_ambiguous": 0,
- "segments_usable": 177,
+ "segments_usable": 178,
  "coverage_note": "Сегменты у края расчётной сетки исключены из сводных чисел: там берег срезан границей области, а расстояние до опорной линии считается до ближайшей суши ВНУТРИ массива и потому завышено. Они остаются в слое с признаком at_grid_edge, чтобы их было видно, но измерением не считаются. Сегменты, у которых ближайшая суша принадлежит не Казахстану, в сводные числа тоже не входят: область — прямоугольник, и в неё попадает чужой берег, к которому казахстанская правовая рамка продукта неприменима. Отнесение идёт по близости суши Казахстана (data/kazakhstan_aoi.geojson) и морских границ секторов Каспия не определяет — их задают соглашения по срединной линии, и в открытых наборах их нет.",
- "shift_median_m": 733.1,
- "shift_p90_m": 2258.5,
+ "shift_median_m": 711.3,
+ "shift_p90_m": 2253.9,
  "shift_max_m": 3966.3,
  "retreat_since_reference": {
   "per_target_year": [
    {
     "from_year": 1995,
+    "to_year": 2013,
+    "has_altimetry": true,
+    "coastline_pixels": 64106,
+    "median_km": 0.85,
+    "p90_km": 11.3,
+    "max_km": 51.1
+   },
+   {
+    "from_year": 1995,
+    "to_year": 2014,
+    "has_altimetry": true,
+    "coastline_pixels": 75816,
+    "median_km": 3.33,
+    "p90_km": 21.22,
+    "max_km": 60.35
+   },
+   {
+    "from_year": 1995,
+    "to_year": 2015,
+    "has_altimetry": true,
+    "coastline_pixels": 52313,
+    "median_km": 1.13,
+    "p90_km": 15.57,
+    "max_km": 60.71
+   },
+   {
+    "from_year": 1995,
+    "to_year": 2016,
+    "has_altimetry": true,
+    "coastline_pixels": 63666,
+    "median_km": 0.34,
+    "p90_km": 10.8,
+    "max_km": 51.41
+   },
+   {
+    "from_year": 1995,
+    "to_year": 2017,
+    "has_altimetry": true,
+    "coastline_pixels": 67086,
+    "median_km": 1.56,
+    "p90_km": 21.9,
+    "max_km": 58.01
+   },
+   {
+    "from_year": 1995,
+    "to_year": 2018,
+    "has_altimetry": true,
+    "coastline_pixels": 81638,
+    "median_km": 3.16,
+    "p90_km": 34.95,
+    "max_km": 60.26
+   },
+   {
+    "from_year": 1995,
+    "to_year": 2019,
+    "has_altimetry": true,
+    "coastline_pixels": 57731,
+    "median_km": 1.73,
+    "p90_km": 19.02,
+    "max_km": 41.67
+   },
+   {
+    "from_year": 1995,
+    "to_year": 2020,
+    "has_altimetry": true,
+    "coastline_pixels": 62235,
+    "median_km": 2.79,
+    "p90_km": 27.39,
+    "max_km": 60.64
+   },
+   {
+    "from_year": 1995,
+    "to_year": 2021,
+    "has_altimetry": true,
+    "coastline_pixels": 39967,
+    "median_km": 1.54,
+    "p90_km": 11.54,
+    "max_km": 54.28
+   },
+   {
+    "from_year": 1995,
     "to_year": 2022,
     "has_altimetry": true,
     "coastline_pixels": 77452,
-    "median_km": 1.73,
-    "p90_km": 13.06,
-    "max_km": 27.19
+    "median_km": 5.87,
+    "p90_km": 41.56,
+    "max_km": 61.27
+   },
+   {
+    "from_year": 1995,
+    "to_year": 2023,
+    "has_altimetry": false,
+    "coastline_pixels": 51180,
+    "median_km": 3.38,
+    "p90_km": 37.23,
+    "max_km": 54.38
+   },
+   {
+    "from_year": 1995,
+    "to_year": 2024,
+    "has_altimetry": false,
+    "coastline_pixels": 73211,
+    "median_km": 7.24,
+    "p90_km": 33.49,
+    "max_km": 61.21
    },
    {
     "from_year": 1995,
     "to_year": 2025,
     "has_altimetry": false,
     "coastline_pixels": 60352,
-    "median_km": 2.68,
-    "p90_km": 13.96,
-    "max_km": 51.38
+    "median_km": 4.08,
+    "p90_km": 26.72,
+    "max_km": 53.94
    }
   ],
+  "p90_km_range": [
+   10.8,
+   41.56
+  ],
+  "median_km_range": [
+   0.34,
+   7.24
+  ],
+  "not_monotone": "Ряд по годам НЕ монотонен, хотя многолетний тренд уровня направлен вниз: Северный Каспий мелкий, и сток Урала со сгонно-нагонными колебаниями двигает урез на километры независимо от тренда. Поэтому отступление до одного выбранного года — не характеристика явления, а характеристика этого года; сопоставлять с публикациями следует разброс, а не точку.",
   "note": "Расстояние от уреза целевого года до береговой линии опорного года по всем пикселям уреза области интереса. Это НЕ тренд из полей выше: там оценена скорость по окну лет, здесь — полная разность двух положений. Год без альтиметрии допустим: величина геометрическая и ряда уровня не требует.",
   "read_p90_not_max": "Сопоставимая с публикациями величина — p90, а НЕ максимум. Расстояние считается до ближайшей суши опорного года, поэтому для банки, обнажившейся посреди широкого бывшего залива, оно велико из-за ширины залива, а не из-за отступления берега: максимум такой статистики измеряет размер бассейна. Медиана, наоборот, занижена — в неё входит всё побережье, включая приглубые участки, где берег почти не сдвинулся."
  },

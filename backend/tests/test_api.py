@@ -306,13 +306,23 @@ def test_edge_segments_are_flagged_and_excluded_from_headline(client: TestClient
     assert summary["segments_at_grid_edge"] == len(edge)
 
     significant_edge = [f for f in edge if f["properties"]["significant"]]
-    assert summary["segments_usable"] == sum(
-        1
+
+    # Правило отбора воспроизводится здесь ОДИН раз и намеренно: если его
+    # переписать ещё и в другом тесте, две копии разойдутся при первой же
+    # правке — ровно так этот тест и упал, когда к правилу добавилось условие
+    # о достроенном опорном годе.
+    usable = [
+        f
         for f in features
         if f["properties"]["significant"]
         and not f["properties"]["exceeds_segment"]
         and not f["properties"]["at_grid_edge"]
-    ), "сводка считает сегменты не по тем же правилам, что и слой"
+        and f["properties"]["in_kazakhstan"]
+        and f["properties"]["reference_gap_share"] <= 0.25
+    ]
+    assert summary["segments_usable"] == len(usable), (
+        "сводка считает сегменты не по тем же правилам, что и слой"
+    )
 
     assert summary["segments_usable"] < summary["segments_significant"], (
         f"ни один из {len(significant_edge)} краевых значимых сегментов не исключён"

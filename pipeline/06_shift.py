@@ -85,6 +85,11 @@ MIN_BOUNDARY_PIXELS = 12
 # Минимум лет с данными в окне, иначе тренд не строится.
 MIN_YEARS_IN_WINDOW = 6
 
+# Доля сегмента, на которой опорный год допустимо достраивать. Опорная линия
+# задаёт начало отсчёта для всей величины: если её положение выведено, а не
+# наблюдено, на четверти площади и более, число опирается на догадку.
+MAX_REFERENCE_GAP = 0.25
+
 
 def load_levels() -> dict[int, float]:
     path = G.ROOT / "data" / "level_annual.csv"
@@ -94,6 +99,36 @@ def load_levels() -> dict[int, float]:
         for r in csv.DictReader(rows)
         if r["used_for_training"] == "1"
     }
+
+
+def fill_gaps(raw: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    """Заполняет «нет наблюдений» классом ближайшего наблюдённого пикселя.
+
+    ЗАЧЕМ. Прежде код трактовал код 255 как сушу — с оговоркой «только для
+    геометрии уреза». На прежней области это сходило с рук: покрытие было
+    98,9%, дыры мелкие, и шумоподавление их съедало. На области, покрывающей
+    всё побережье, у опорного 1995 года без наблюдений 6,6% площади, и внутри
+    моря лежит пятно в 775 км², плюс ещё 137 пятен крупнее порога подавления.
+
+    Каждое такое пятно становилось ЛОЖНОЙ СУШЕЙ. Карта расстояний считает
+    расстояние до ближайшей не-воды, поэтому вокруг ложного острова расстояние
+    обнулялось, и отступление берега рядом с ним читалось как нулевое —
+    молча, без единого признака в данных.
+
+    Заполнение по ближайшему наблюдённому — это ВЫВОД, а не наблюдение,
+    поэтому доля заполненного возвращается вторым значением и попадает в
+    свойства сегмента: потребитель обязан видеть, на чём стоит величина.
+    """
+    gap = raw == 255
+    if not gap.any():
+        return raw == 1, gap
+
+    # Индексы ближайшего валидного пикселя: расстояние считается по инверсии
+    # маски пропусков, а вернувшиеся индексы указывают, откуда брать класс.
+    _, indices = ndimage.distance_transform_edt(gap, return_indices=True)
+    filled = raw.copy()
+    filled[gap] = raw[tuple(index[gap] for index in indices)]
+    return filled == 1, gap
 
 
 def denoise(water: np.ndarray) -> np.ndarray:
@@ -165,8 +200,13 @@ def main() -> int:
             f"{(meta['height'], meta['width'])}"
         )
 
-    reference_water = denoise(reference_raw == 1)
-    print(f"опорный год {reference_year} (уровень {levels[reference_year]:+.3f} м)")
+    reference_water_raw, reference_gap = fill_gaps(reference_raw)
+    reference_water = denoise(reference_water_raw)
+    print(
+        f"опорный год {reference_year} (уровень {levels[reference_year]:+.3f} м), "
+        f"без наблюдений {100 * reference_gap.mean():.2f}% площади — заполнено "
+        "по ближайшему наблюдённому"
+    )
 
     # Карта расстояний от опорного уреза внутрь бывшей акватории.
     distance_from_reference = ndimage.distance_transform_edt(
@@ -182,7 +222,8 @@ def main() -> int:
         if valid_share < args.min_valid:
             print(f"  {year}: пропущен, валидных пикселей {100 * valid_share:.1f}%")
             continue
-        boundaries[year] = waterline(denoise(raw == 1))
+        water, _ = fill_gaps(raw)
+        boundaries[year] = waterline(denoise(water))
         years.append(year)
 
     if len(years) < MIN_YEARS_IN_WINDOW:
@@ -234,6 +275,11 @@ def main() -> int:
             centre_lon, centre_lat = grid.pixel_to_lonlat(col0 + step / 2, row0 + step / 2)
 
             segment_size_m = step * G.SCALE_M
+            # Доля сегмента, где опорный год пришлось достраивать. Величина
+            # сегмента опирается на положение опорной линии, и если она в
+            # значительной части выведена, а не наблюдена, это обязано быть
+            # видно рядом с числом.
+            gap_share = float(reference_gap[sl].mean())
             nearest_country, country_confident = attribute_country(centre_lon, centre_lat)
             in_kz = bool(nearest_country[0] == "Kazakhstan")
 
@@ -290,6 +336,7 @@ def main() -> int:
                         # внутри сегмента» смысла не имеет.
                         "exceeds_segment": bool(abs(shift) > segment_size_m),
                         "at_grid_edge": bool(at_grid_edge),
+                        "reference_gap_share": round(gap_share, 4),
                         "in_kazakhstan": in_kz,
                         "nearest_country": str(nearest_country[0]),
                         # Неуверенное отнесение — участок у стыка границ, где
@@ -307,6 +354,7 @@ def main() -> int:
         and not f["properties"]["exceeds_segment"]
         and not f["properties"]["at_grid_edge"]
         and f["properties"]["in_kazakhstan"]
+        and f["properties"]["reference_gap_share"] <= MAX_REFERENCE_GAP
     ]
     shifts = np.array([f["properties"]["shift_m"] for f in usable]) if usable else np.array([])
 
@@ -326,11 +374,21 @@ def main() -> int:
     # публикациями 2022 годом было бы искусственным занижением, и последний
     # ПОЛНЫЙ год масок берётся вторым ориентиром. Текущий год исключён: его
     # композит собран по неполному сезону (см. 04_validate.check_partial_year).
+    # Целевых лет НЕСКОЛЬКО, и это не избыточность. Доля воды по годам не
+    # монотонна, хотя многолетний тренд уровня направлен вниз: Северный Каспий
+    # мелкий, и сток Урала со сгонно-нагонными колебаниями двигает урез на
+    # километры независимо от тренда. Измерено на области v2: 43,5 % воды в
+    # 2022 году, 44,7 % в 2023-м, 40,0 % в 2024-м, 41,0 % в 2025-м.
+    #
+    # Поэтому отступление, посчитанное до ОДНОГО года, зависит от того, какой
+    # год выбран: p90 даёт 41,6 км по 2022-му и 26,7 км по 2025-му. Публиковать
+    # одно такое число как устойчивую характеристику нельзя, и вместо него
+    # считается ряд по годам, а в сводку идёт его разброс.
     mask_years = sorted(
         int(path.stem.split("_")[1]) for path in MASK_DIR.glob("water_*.npy")
     )
     complete = [y for y in mask_years if y < date.today().year]
-    targets = sorted({years[-1], complete[-1]} if complete else {years[-1]})
+    targets = sorted(y for y in complete if y >= years[0])
 
     retreat_stats = []
     for target in targets:
@@ -371,6 +429,9 @@ def main() -> int:
         "segments_significant": sum(1 for f in features if f["properties"]["significant"]),
         "segments_exceeding_cell": sum(1 for f in features if f["properties"]["exceeds_segment"]),
         "segments_at_grid_edge": sum(1 for f in features if f["properties"]["at_grid_edge"]),
+        "segments_reference_gap": sum(
+            1 for f in features if f["properties"]["reference_gap_share"] > MAX_REFERENCE_GAP
+        ),
         "segments_outside_kazakhstan": sum(
             1 for f in features if not f["properties"]["in_kazakhstan"]
         ),
@@ -396,6 +457,30 @@ def main() -> int:
         "shift_max_m": round(float(shifts.max()), 1) if shifts.size else None,
         "retreat_since_reference": {
             "per_target_year": retreat_stats,
+            "p90_km_range": (
+                [
+                    min(r["p90_km"] for r in retreat_stats),
+                    max(r["p90_km"] for r in retreat_stats),
+                ]
+                if retreat_stats
+                else None
+            ),
+            "median_km_range": (
+                [
+                    min(r["median_km"] for r in retreat_stats),
+                    max(r["median_km"] for r in retreat_stats),
+                ]
+                if retreat_stats
+                else None
+            ),
+            "not_monotone": (
+                "Ряд по годам НЕ монотонен, хотя многолетний тренд уровня направлен "
+                "вниз: Северный Каспий мелкий, и сток Урала со сгонно-нагонными "
+                "колебаниями двигает урез на километры независимо от тренда. Поэтому "
+                "отступление до одного выбранного года — не характеристика явления, "
+                "а характеристика этого года; сопоставлять с публикациями следует "
+                "разброс, а не точку."
+            ),
             "note": (
                 "Расстояние от уреза целевого года до береговой линии опорного года по "
                 "всем пикселям уреза области интереса. Это НЕ тренд из полей выше: там "
@@ -439,6 +524,7 @@ def main() -> int:
     print(f"  смещение вышло за ячейку (исключены): {summary['segments_exceeding_cell']}")
     print(f"  у края расчётной сетки (исключены):   {summary['segments_at_grid_edge']}")
     print(f"  вне территории Казахстана (исключены): {summary['segments_outside_kazakhstan']}")
+    print(f"  опорный год достроен >25% (исключены): {summary['segments_reference_gap']}")
     print(f"  пригодных к публикации: {len(usable)}")
     if shifts.size:
         print(

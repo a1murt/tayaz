@@ -119,11 +119,12 @@ def test_shift_layer_excludes_foreign_segments_from_headline() -> None:
     assert summary["segments_outside_kazakhstan"] == sum(
         1 for f in features if not f["properties"]["in_kazakhstan"]
     )
-    assert summary["segments_usable"] == sum(
+
+    # Полное правило отбора проверяется в test_api; здесь важно только одно —
+    # что чужой сегмент в сводные числа попасть не может. Дублировать правило
+    # во втором тесте значило бы завести вторую копию, которая разойдётся.
+    assert summary["segments_usable"] <= summary["segments_significant"] - sum(
         1
         for f in features
-        if f["properties"]["significant"]
-        and not f["properties"]["exceeds_segment"]
-        and not f["properties"]["at_grid_edge"]
-        and f["properties"]["in_kazakhstan"]
+        if f["properties"]["significant"] and not f["properties"]["in_kazakhstan"]
     )
