@@ -37,19 +37,52 @@ app = FastAPI(
         "ни абсолютных отметок: см. /api/meta, поле disclaimer."
     ),
 )
+# Читать данные можно откуда угодно — это открытый продукт. Но методы и
+# заголовки перечислены поимённо, а не звёздочкой: в приложении нет ни одного
+# не-GET маршрута, и preflight со звёздочкой заранее подтверждал DELETE, PUT и
+# POST для маршрутов, которых пока нет, эхом возвращая заголовок authorization.
+# Разрешение, выданное на будущее, — это разрешение, о котором забудут.
 app.add_middleware(
-    CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"]
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_methods=["GET", "HEAD", "OPTIONS"],
+    allow_headers=[],
+    max_age=600,
 )
+
+
+@app.middleware("http")
+async def security_headers(request, call_next):
+    """Заголовки, которых не было ни одного.
+
+    Приложение отдаёт статику и PNG, поэтому набор минимальный и без CSP с
+    отчётами: `nosniff` не даёт браузеру угадывать тип у растров и JSON,
+    `Referrer-Policy` не пускает внутренний адрес инстанса во внешние логи —
+    инстанс чаще всего поднят в локальной сети заказчика, а не в интернете.
+    """
+    response = await call_next(request)
+    response.headers.setdefault("X-Content-Type-Options", "nosniff")
+    response.headers.setdefault("Referrer-Policy", "no-referrer")
+    return response
 
 _model: Tayaz | None = None
 _load_error: str | None = None
 
 try:
     _model = Tayaz()
-except FileNotFoundError as exc:
+except Exception as exc:  # noqa: BLE001 — см. пояснение ниже
     # Приложение должно подниматься даже без артефактов, чтобы /api/health
     # честно сообщил, чего не хватает, вместо падения контейнера в рестарт-цикл.
-    _load_error = str(exc)
+    #
+    # Перехват намеренно широкий. Прежняя редакция ловила только
+    # FileNotFoundError, и обещание выполнялось ровно в одном случае из четырёх:
+    # обрезанный файл давал BadZipFile, архив без нужных массивов — KeyError,
+    # посторонние данные — ValueError. Во всех трёх процесс падал на импорте,
+    # а `restart: unless-stopped` превращал это в бесконечный рестарт-цикл, при
+    # котором HEALTHCHECK не успевает отработать ни разу и причина не видна
+    # нигде. Тип исключения здесь неважен — важно, что приложение обязано
+    # подняться и назвать причину.
+    _load_error = f"{type(exc).__name__}: {exc}"
 
 
 def model() -> Tayaz:
@@ -83,15 +116,29 @@ def meta() -> dict:
         "provenance": tayaz.provenance(),
         "base_year": tayaz.base_year,
         "base_level": tayaz.base_level,
+        # Оговорка едет вместе с данными, а не лежит в README, который
+        # интегратор не откроет. Слово «псевдоглубины» из прежней редакции
+        # убрано: приставка не делает запрещённое утверждение допустимым, а
+        # глубину продукт не сообщает по арифметике, а не из осторожности.
         "disclaimer": (
-            "Планировочный слой псевдоглубин, восстановленный по истории отступления "
-            "береговой линии. Не является промерной съёмкой и не может использоваться "
-            "для навигации."
+            "Измеренная величина продукта — смещение береговой линии (/api/shift). "
+            "Здесь описан вспомогательный слой отметок осушения в шкале альтиметрии "
+            "DAHITI. Абсолютных вертикальных измерений в продукте НЕТ: ни одна точка "
+            "не сверена с нивелирным репером, все проверки относительные. Глубины не "
+            "сообщаются и сообщаться не могут — отметка пикселя равна уровню моря в "
+            "момент его осушения, а вода лежит ниже минимума наблюдённого ряда по "
+            "определению. Не промерная съёмка, для навигации непригодно."
         ),
         "datum_note": (
             "Отметки даны в шкале альтиметрии DAHITI. Она не совпадает с Балтийской "
             "системой высот, в которой публикуются казахстанские прогнозы, поэтому "
             "сценарии заданы приращением уровня, а не абсолютной отметкой."
+        ),
+        "scale_note": (
+            f"Шаг сетки {tayaz.meta['scale_m']:.0f} м соответствует масштабам мельче "
+            "1:100 000 и не обеспечивает точность крупномасштабной съёмки "
+            "(1:25 000 / 1:10 000). Слой скрининговый и обосновывающий, для выноса "
+            "границы в натуру непригоден."
         ),
     }
 
@@ -125,10 +172,15 @@ def scenarios() -> dict:
 
 
 # --- растры -----------------------------------------------------------------
-def _png(rgba: np.ndarray) -> Response:
+def _png_bytes(rgba: np.ndarray) -> bytes:
+    """Кодирование в PNG. Возвращает БАЙТЫ, а не Response.
+
+    Разделение нужно кэшу: `Response` — одноразовый объект, и класть его в
+    lru_cache значило бы отдавать один и тот же экземпляр разным запросам.
+    """
     buffer = io.BytesIO()
     Image.fromarray(rgba, mode="RGBA").save(buffer, format="PNG", optimize=True)
-    return Response(content=buffer.getvalue(), media_type="image/png")
+    return buffer.getvalue()
 
 
 @lru_cache(maxsize=128)
@@ -152,14 +204,28 @@ def _surface_png(level_key: int) -> bytes:
     return buffer.getvalue()
 
 
+# Границы уровня. Диапазон намеренно шире любого осмысленного сценария — задача
+# не в физике, а в том, чтобы int(round(level * 1000)) никогда не получил ни
+# бесконечность, ни NaN: без границ пять разных запросов давали 500 вместо 422,
+# а 500 маскирует настоящие сбои.
+LEVEL_MIN_M, LEVEL_MAX_M = -100.0, 100.0
+Level = Query(..., ge=LEVEL_MIN_M, le=LEVEL_MAX_M, description="уровень моря, м (шкала DAHITI)")
+
+
 @app.get("/api/surface.png")
-def surface(level: float = Query(..., description="уровень моря, м (шкала DAHITI)")):
+def surface(level: float = Level):
     return Response(content=_surface_png(int(round(level * 1000))), media_type="image/png")
 
 
-@app.get("/api/bathymetry.png")
-def bathymetry():
-    """Карта отметок осушения — собственно восстановленное дно."""
+@lru_cache(maxsize=1)
+def _drying_level_png() -> bytes:
+    """Растр отметок осушения. Кэш на одну запись: аргументов у него нет.
+
+    Без кэша каждый запрос пересчитывал весь растр — измерено 1,6 с и 153 МБ
+    пика на вызов. Для эндпоинта, у которого нет ни одного параметра, это
+    чистая потеря: результат не может отличаться между запросами, пока не
+    сменился артефакт, а артефакт читается один раз при старте.
+    """
     tayaz = model()
     values = tayaz.drying_level
     resolved = np.isfinite(values)
@@ -178,12 +244,34 @@ def bathymetry():
     # «глубже наблюдённого» показываем отдельным ровным тоном, а не краем шкалы:
     # это не измерение, а признание незнания
     rgba[tayaz.always_water] = (12, 34, 66, 190)
-    return _png(rgba)
+    return _png_bytes(rgba)
 
 
-@app.get("/api/uncertainty.png")
-def uncertainty():
-    """Карта неопределённости — публикуется рядом с картой глубин, не прячется."""
+@app.get("/api/drying-level.png")
+def drying_level() -> Response:
+    """Справочный растр отметок осушения в шкале альтиметрии DAHITI.
+
+    Это НЕ батиметрия и не карта глубин: отметка пикселя равна уровню моря в
+    момент его осушения, ниже минимума наблюдённого ряда модель не знает
+    ничего. Ровный тёмный тон — «глубже наблюдённого диапазона», признание
+    незнания, а не край цветовой шкалы.
+    """
+    return Response(content=_drying_level_png(), media_type="image/png")
+
+
+@app.get("/api/bathymetry.png", include_in_schema=False)
+def bathymetry_alias() -> Response:
+    """Прежнее имя того же растра.
+
+    Оставлено работающим ради ссылок, выданных наружу, но скрыто из схемы:
+    слово «bathymetry» описывает не то, что отдаёт эндпоинт, и повторять его в
+    документации API значит повторять опровергнутое утверждение.
+    """
+    return Response(content=_drying_level_png(), media_type="image/png")
+
+
+@lru_cache(maxsize=1)
+def _uncertainty_png() -> bytes:
     tayaz = model()
     values = tayaz.uncertainty
     resolved = np.isfinite(values)
@@ -196,12 +284,18 @@ def uncertainty():
         rgba[..., 1] = np.where(resolved, np.clip(230 * (1 - norm), 0, 255), 0).astype(np.uint8)
         rgba[..., 2] = np.where(resolved, 80, 0).astype(np.uint8)
         rgba[..., 3] = np.where(resolved, 200, 0).astype(np.uint8)
-    return _png(rgba)
+    return _png_bytes(rgba)
+
+
+@app.get("/api/uncertainty.png")
+def uncertainty() -> Response:
+    """Карта неопределённости — публикуется рядом с отметками, а не прячется."""
+    return Response(content=_uncertainty_png(), media_type="image/png")
 
 
 # --- аналитика ---------------------------------------------------------------
 @app.get("/api/state")
-def state(level: float = Query(...), scenario: str = Query("kazhydromet")):
+def state(level: float = Level, scenario: str = Query("kazhydromet", max_length=64)):
     """Сводка по заданному уровню: площади, острова, признак экстраполяции."""
     tayaz = model()
     islands = tayaz.islands(level)
@@ -229,12 +323,15 @@ def hypsometry() -> dict:
 
 
 @app.get("/api/islands")
-def islands(level: float = Query(...)):
+def islands(level: float = Level):
     return {"level": round(level, 3), "islands": model().islands(level)}
 
 
 @app.get("/api/probe")
-def probe(lon: float = Query(...), lat: float = Query(...)):
+def probe(
+    lon: float = Query(..., ge=-180.0, le=180.0),
+    lat: float = Query(..., ge=-90.0, le=90.0),
+):
     return model().probe(lon, lat)
 
 
@@ -289,7 +386,13 @@ def validation() -> dict:
 
 
 @app.get("/api/island-timeline")
-def island_timeline(scenario: str = Query("kazhydromet"), steps: int = Query(24)):
+def island_timeline(
+    scenario: str = Query("kazhydromet", max_length=64),
+    # Каждый шаг размечает связные области по 8,5 млн пикселей — измерено
+    # 0,35 с на шаг. Без верхней границы один GET заказывает часы процессорного
+    # времени, а np.linspace выделяет память по числу шагов ещё до цикла.
+    steps: int = Query(24, ge=2, le=64),
+):
     """Когда каждый остров перестаёт быть островом.
 
     Считается, а не заявляется: на каждом шаге уровня заново размечаются связные

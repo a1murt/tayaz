@@ -50,6 +50,57 @@ def _trend_drops(rate_m_per_year: float, until: int, base_year: int) -> dict[int
     return {y: round(-rate_m_per_year * (y - base_year), 3) for y in range(base_year, until + 1)}
 
 
+# Состав артефакта: имя массива и требуемый род типа. Список задан явно, а не
+# выведен из файла, — иначе проверка подтверждала бы то, что нашла.
+_REQUIRED_ARRAYS = {
+    "drying_level": np.floating,
+    "uncertainty": np.floating,
+    "fit_errors": np.integer,
+    "n_valid": np.integer,
+    "always_water": np.bool_,
+    "always_dry": np.bool_,
+}
+
+
+def _check_bundle(bundle, meta: dict, name: str) -> None:
+    """Сверяет состав и форму артефакта с паспортом ДО загрузки массивов.
+
+    ЗАЧЕМ. Без этой сверки подменённый или повреждённый `fit.npz` не вызывает
+    ни одной ошибки: привязка к местности берёт форму сетки из паспорта, а
+    значения приходят из массива другого размера — координаты уезжают МОЛЧА.
+    Для слоя, который идёт в обоснование водоохранной зоны, «незаметно
+    неправильно» хуже, чем «упало».
+
+    ПОЧЕМУ ПО ЗАГОЛОВКУ, А НЕ ПО ЗАГРУЖЕННОМУ МАССИВУ. Формат `.npz` — это zip,
+    и сжатый файл в мегабайт разворачивается в гигабайты (измерено: 1,04 МБ
+    даёт 1,4 ГБ в памяти). Прочитать массив, чтобы узнать его размер, значило бы
+    выполнить атаку прежде, чем её обнаружить. Заголовок `.npy` несёт форму и
+    тип в первых сотнях байт, до всяких данных.
+    """
+    expected = (int(meta["height"]), int(meta["width"]))
+
+    for array_name, kind in _REQUIRED_ARRAYS.items():
+        if array_name not in bundle:
+            raise ValueError(
+                f"артефакт {name} не содержит массива {array_name!r} — он повреждён "
+                "или собран другой версией пайплайна"
+            )
+        with bundle.zip.open(f"{array_name}.npy") as handle:
+            version = np.lib.format.read_magic(handle)
+            shape, _, dtype = np.lib.format._read_array_header(handle, version)
+
+        if shape != expected:
+            raise ValueError(
+                f"массив {array_name} имеет форму {shape}, а паспорт описывает "
+                f"{expected}: артефакты рассинхронизированы, привязка к местности "
+                "была бы неверной"
+            )
+        if not np.issubdtype(dtype, kind):
+            raise ValueError(
+                f"массив {array_name} имеет тип {dtype}, ожидался {kind.__name__}"
+            )
+
+
 class Tayaz:
     # Сколько уровней держать в кэше островов. Результат весит килобайты,
     # поэтому ограничение щедрое; важно лишь то, что оно есть.
@@ -65,14 +116,21 @@ class Tayaz:
                 "(или скачайте релиз — см. README, раздел «Данные»)"
             )
 
-        bundle = np.load(bundle_path)
+        # allow_pickle=False указан явно, хотя это и умолчание numpy с 1.16.3:
+        # на повреждённом файле numpy печатает подсказку, предлагающую включить
+        # небезопасную загрузку, и разработчик, чинящий падение по подсказке,
+        # получил бы выполнение произвольного кода из файла, который ничем не
+        # заверен. Явный аргумент — запись о намерении, чтобы его не сняли молча.
+        bundle = np.load(bundle_path, allow_pickle=False)
+        self.meta: dict = json.loads(meta_path.read_text(encoding="utf-8"))
+        _check_bundle(bundle, self.meta, bundle_path.name)
+
         self.drying_level: np.ndarray = bundle["drying_level"]
         self.uncertainty: np.ndarray = bundle["uncertainty"]
         self.fit_errors: np.ndarray = bundle["fit_errors"]
         self.n_valid: np.ndarray = bundle["n_valid"]
         self.always_water: np.ndarray = bundle["always_water"]
         self.always_dry: np.ndarray = bundle["always_dry"]
-        self.meta: dict = json.loads(meta_path.read_text(encoding="utf-8"))
 
         # Паспорт сборки. Его отсутствие не мешает работе, но фиксируется явно:
         # артефакт без происхождения нельзя выдавать за проверяемый результат.
