@@ -134,6 +134,7 @@ def main() -> int:
         always_water=result["always_water"],
         always_dry=result["always_dry"],
         levels_sorted=result["levels_sorted"],
+        tolerance_delta=result["tolerance_delta"],
     )
 
     drying = result["drying_level"]
@@ -155,6 +156,18 @@ def main() -> int:
             "always_dry_fraction": round(float(result["always_dry"].mean()), 4),
             "unreliable_fraction": round(float(result["unreliable"].mean()), 4),
             "median_uncertainty_m": round(float(np.nanmedian(result["uncertainty"])), 3),
+            # Уровень доверия интервала отметки объявлен явно. У прежнего
+            # правила «минимум плюс одна ошибка» уровня не было вовсе, а ширина
+            # полосы не зависела от качества подгонки.
+            "uncertainty_confidence": result["confidence"],
+            "uncertainty_method": (
+                "профиль числа несогласованных лет; добавка к минимуму выведена из "
+                "вероятности разорения случайного блуждания и зависит от доли "
+                "ошибок у самого пикселя. Полоса строится по наблюдённым уровням, "
+                "поэтому включает дискретность ряда и не может обратиться в ноль. "
+                "Предполагаются независимые ошибки; в действительности они "
+                "коррелированы, поэтому фактическое покрытие ниже объявленного."
+            ),
             "source": {
                 "masks": "Landsat C2 L2 (LT05/LE07/LC08/LC09), MNDWI>0, летняя медиана",
                 "levels": "DAHITI satellite altimetry, Schwatke et al. 2015",

@@ -82,12 +82,14 @@
  "always_water_fraction": 0.429,
  "always_dry_fraction": 0.4579,
  "unreliable_fraction": 0.0086,
- "median_uncertainty_m": 0.176,
+ "median_uncertainty_m": 0.21,
+ "uncertainty_confidence": 0.95,
+ "uncertainty_method": "профиль числа несогласованных лет; добавка к минимуму выведена из вероятности разорения случайного блуждания и зависит от доли ошибок у самого пикселя. Полоса строится по наблюдённым уровням, поэтому включает дискретность ряда и не может обратиться в ноль. Предполагаются независимые ошибки; в действительности они коррелированы, поэтому фактическое покрытие ниже объявленного.",
  "source": {
   "masks": "Landsat C2 L2 (LT05/LE07/LC08/LC09), MNDWI>0, летняя медиана",
   "levels": "DAHITI satellite altimetry, Schwatke et al. 2015"
  },
  "method_version": "1.0.0",
  "fingerprint": "39e8b2556d2858344e810b792425a70607c7a8c7c8d01b96d75d90bbbe534399",
- "built_at_utc": "2026-08-05T17:22:06+00:00"
+ "built_at_utc": "2026-08-05T20:22:25+00:00"
 }
