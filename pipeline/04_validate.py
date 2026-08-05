@@ -206,19 +206,31 @@ def check_hypsometry(levels_all: dict[int, float]) -> dict:
     always_water = bundle["always_water"]
     pixel_km2 = (G.SCALE_M / 1000) ** 2
 
-    rows = []
+    # Сравнение ведётся ТОЛЬКО по пикселям, валидным во ВСЕ годы окна.
+    # Прежний вариант считал долю суши среди валидных и приводил её к полной
+    # площади области: при разной валидности по годам (в 1993 невалидны 1,1%
+    # площади, в 2022 — ноль) это давало ложное расхождение. На общих пикселях
+    # переоценка прироста падает со 119% до 109% — то есть половина «ошибки
+    # модели» была дефектом самой проверки.
+    common_valid = None
+    available = []
     for year in sorted(levels_all):
         path = MASK_DIR / f"water_{year}.npy"
         if not path.exists():
             continue
         mask = np.load(path)
         valid = mask != 255
-        if not valid.any():
-            continue
-        # доля суши среди валидных пикселей, приведённая к полной площади AOI
-        observed = float((mask[valid] == 0).mean()) * mask.size * pixel_km2
+        common_valid = valid if common_valid is None else (common_valid & valid)
+        available.append((year, mask))
+
+    if common_valid is None:
+        return {"status": "no_masks"}
+
+    rows = []
+    for year, mask in available:
+        observed = float((mask[common_valid] == 0).sum()) * pixel_km2
         predicted = float(
-            (~water_at(drying, always_water, levels_all[year])).sum() * pixel_km2
+            (~water_at(drying, always_water, levels_all[year]))[common_valid].sum() * pixel_km2
         )
         rows.append(
             {
@@ -245,9 +257,11 @@ def check_hypsometry(levels_all: dict[int, float]) -> dict:
         "observed_growth_km2": round(observed_growth, 1),
         "modelled_growth_km2": round(modelled_growth, 1),
         "ratio": round(ratio, 3) if ratio else None,
+        "common_valid_fraction": round(float(common_valid.mean()), 4),
         "note": (
             "Сравниваются приращения площади, а не абсолютные значения: у маски и у "
-            "модели разные определения «суши» вне разрешённой полосы."
+            "модели разные определения «суши» вне разрешённой полосы. Учитываются "
+            "только пиксели, валидные во все годы окна."
         ),
     }
 
