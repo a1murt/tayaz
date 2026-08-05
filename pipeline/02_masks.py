@@ -56,17 +56,27 @@ CHUNKS = int(os.getenv("TAYAZ_CHUNKS", "4"))
 TILE_ROWS = int(os.getenv("TAYAZ_TILE_ROWS", "0"))
 
 
-def build_year_mask(year: int) -> np.ndarray:
+def build_year_mask(year: int) -> tuple[np.ndarray, list[int]]:
     """Годовая маска, собранная из частей летнего окна.
 
-    Возвращает uint8: 0 — суша, 1 — вода, 255 — нет валидных наблюдений.
+    Возвращает маску uint8 (0 — суша, 1 — вода, 255 — нет наблюдений) и список
+    частей окна, реально давших вклад. Второе значение нужно, чтобы неполный год
+    можно было отличить от полного: по самой маске это невозможно.
     """
     total_sum = None
     total_count = None
+    contributed = []
     for chunk in range(CHUNKS):
         image = G.landsat_water_sum_count(year, chunk, CHUNKS)
-        if image is None:  # в этой части окна сцен нет
+        if image is None:
+            # Пропуск части — это ПОТЕРЯ НАБЛЮДЕНИЙ, а не безобидная мелочь.
+            # Прежняя редакция молча выполняла continue с комментарием «в этой
+            # части окна сцен нет» — предположением, которое ничем не
+            # проверялось. Доля воды считается по тем сценам, что доехали, и
+            # недостача не видна ни в маске, ни в сводке.
+            print(f"    часть {chunk + 1}/{CHUNKS}: ПУСТО, наблюдения потеряны", flush=True)
             continue
+        contributed.append(chunk + 1)
         # Нарезка на полосы: ответ getDownloadURL ограничен 48 МБ, и на
         # расширенной области цельный запрос упирается в лимит.
         arr = (
@@ -74,6 +84,7 @@ def build_year_mask(year: int) -> np.ndarray:
             if TILE_ROWS
             else G.fetch_array(image)
         )
+        print(f"    часть {chunk + 1}/{CHUNKS}: получена", flush=True)
         part_sum = arr["water_sum"].astype(np.uint32)
         part_count = arr["count"].astype(np.uint32)
         if part_count.max() >= 255:
@@ -89,12 +100,23 @@ def build_year_mask(year: int) -> np.ndarray:
 
     if total_count is None:
         raise RuntimeError(f"{year}: ни в одной части летнего окна нет сцен")
+    if len(contributed) < CHUNKS:
+        # Не отказ, а запись в сводку. Пустая часть окна бывает законной: в
+        # ранние годы над областью работал один Landsat-5, и за семнадцать дней
+        # сцен могло не быть вовсе. Отказ здесь заблокировал бы годы, у которых
+        # данные просто редки. Но и молчать нельзя — доля воды тогда посчитана
+        # по неполному набору, а маска выглядит такой же целой, как остальные.
+        print(
+            f"  ВНИМАНИЕ: вклад дали части {contributed} из {CHUNKS} — "
+            "доля воды посчитана по неполному набору сцен",
+            flush=True,
+        )
 
     observed = total_count > 0
     # Доля «водных» наблюдений выше половины — тот же порог, что медиана MNDWI
     # по нулю, но собранный из частей.
     water = np.where(observed, (2 * total_sum > total_count).astype(np.uint8), 255)
-    return water.astype(np.uint8)
+    return water.astype(np.uint8), contributed
 
 
 def main() -> int:
@@ -106,6 +128,11 @@ def main() -> int:
     years = args.years or YEARS
     MASK_DIR.mkdir(parents=True, exist_ok=True)
 
+    print(
+        f"настройки: область {G.AOI_BOUNDS}, частей окна {CHUNKS}, "
+        f"полоса {TILE_ROWS or 'без нарезки'}, каталог {MASK_DIR.name}",
+        flush=True,
+    )
     G.init_ee()
 
     for year in years:
@@ -116,7 +143,7 @@ def main() -> int:
 
         started = time.time()
         scenes = G.landsat_scene_count(year)
-        water = build_year_mask(year)
+        water, contributed = build_year_mask(year)
 
         # Пишем через временный файл и переименовываем: при обрыве посреди записи
         # не остаётся усечённого .npy, который потом молча испортит стек.
@@ -136,6 +163,10 @@ def main() -> int:
             "valid_fraction": round(float(valid.mean()), 4),
             "water_fraction_of_valid": round(float((water[valid] == 1).mean()), 4),
             "seconds": round(time.time() - started, 1),
+            # Состав частей окна пишется в сводку года: без него неполный год
+            # неотличим от полного ни по маске, ни по числам.
+            "chunks_total": CHUNKS,
+            "chunks_contributed": contributed,
         }
         # Сводка по каждому году — отдельным файлом рядом с растром. Общий index.json
         # был бы точкой гонки: экспорт запускается несколькими воркерами
