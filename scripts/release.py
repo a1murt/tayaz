@@ -184,6 +184,35 @@ def consistency(directory: Path) -> list[str]:
         if aoi and aoi != meta.get("aoi_wgs84"):
             problems.append("изогипсы собраны на другой области интереса")
 
+    shift_layer = directory / "shift.geojson"
+    if shift_layer.exists():
+        # Сверка ГЕОМЕТРИИ, а не только версии методики. Проверяется, что центр
+        # каждого сегмента попадает в пиксель внутри сетки модели.
+        #
+        # Сравнивать с прямоугольником области В ГРАДУСАХ нельзя, и это не
+        # придирка: растр покрывает габарит области В ПРОЕКЦИИ, поэтому у краёв
+        # он законно выходит за градусную рамку. Первая редакция этой проверки
+        # сравнивала с рамкой и отвергла собственный правильный набор из-за
+        # одного сегмента на 54,10 в.д. при границе 54,0.
+        sys.path.insert(0, str(ROOT / "pipeline"))
+        from geo import grid_from_meta  # noqa: E402
+
+        document = json.loads(shift_layer.read_text(encoding="utf-8"))
+        grid = grid_from_meta(meta)
+        outside = 0
+        for feature in document.get("features", []):
+            centroid = feature.get("properties", {}).get("centroid")
+            if not centroid:
+                continue
+            col, row = grid.lonlat_to_pixel(centroid[0], centroid[1])
+            if not (-1 <= col <= grid.width and -1 <= row <= grid.height):
+                outside += 1
+        if outside:
+            problems.append(
+                f"{outside} сегментов слоя смещения лежат вне области модели — "
+                "слой собран на другой области интереса"
+            )
+
     shift = directory / "shift_summary.json"
     if shift.exists():
         document = json.loads(shift.read_text(encoding="utf-8"))
