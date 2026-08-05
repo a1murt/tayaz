@@ -97,5 +97,49 @@
   "valid_fraction": 0.9911,
   "water_fraction_of_valid": 0.5217,
   "seconds": 102.3
+ },
+ "2001": {
+  "year": 2001,
+  "scenes": 113,
+  "shape": [
+   3000,
+   2836
+  ],
+  "valid_fraction": 0.9912,
+  "water_fraction_of_valid": 0.5121,
+  "seconds": 255.3
+ },
+ "2004": {
+  "year": 2004,
+  "scenes": 60,
+  "shape": [
+   3000,
+   2836
+  ],
+  "valid_fraction": 0.997,
+  "water_fraction_of_valid": 0.518,
+  "seconds": 117.6
+ },
+ "2005": {
+  "year": 2005,
+  "scenes": 69,
+  "shape": [
+   3000,
+   2836
+  ],
+  "valid_fraction": 0.9968,
+  "water_fraction_of_valid": 0.5219,
+  "seconds": 131.0
+ },
+ "2006": {
+  "year": 2006,
+  "scenes": 135,
+  "shape": [
+   3000,
+   2836
+  ],
+  "valid_fraction": 0.9905,
+  "water_fraction_of_valid": 0.5058,
+  "seconds": 134.4
  }
 }

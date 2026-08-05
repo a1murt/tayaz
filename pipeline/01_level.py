@@ -46,7 +46,9 @@ SOURCE_URL = (
 # Годовое среднее считаем только по годам с достаточным числом проходов
 # альтиметра. У 1992 года всего 10 измерений и все за сентябрь-декабрь —
 # такое «среднее» смещено сезонным ходом и в обучение не идёт.
-MIN_OBS_PER_YEAR = 20
+# В летнем окне (1 июня - 15 сентября) проходов альтиметра примерно втрое
+# меньше, чем за год, поэтому порог соответственно ниже.
+MIN_OBS_PER_YEAR = 7
 
 RAW_CSV = G.RAW_DIR / "caspian_level_dahiti.csv"
 OUT_CSV = G.ROOT / "data" / "level_annual.csv"
@@ -64,13 +66,42 @@ def download() -> str:
     return text
 
 
+def _in_summer_window(month: int, day: int) -> bool:
+    """Совпадает ли дата с окном, по которому строится годовая маска."""
+    start_month, start_day = 6, 1  # SUMMER_START_DOY = 152
+    end_month, end_day = 9, 15  # SUMMER_END_DOY = 258
+    if month < start_month or month > end_month:
+        return False
+    if month == start_month and day < start_day:
+        return False
+    if month == end_month and day > end_day:
+        return False
+    return True
+
+
 def main() -> int:
     text = download()
     rows = list(csv.DictReader(io.StringIO(text)))
 
+    # Уровень присваивается по ЛЕТНЕМУ окну, а не по календарному году.
+    #
+    # Маска года строится из сцен за 1 июня - 15 сентября, поэтому сопоставлять
+    # её со среднегодовым уровнем неверно: у Каспия выражен сезонный ход, и
+    # летний уровень систематически ВЫШЕ среднегодового. По ряду DAHITI
+    # 1993-2023 смещение составляет +0,162 м в среднем (размах +0,096..+0,226),
+    # что на медианном уклоне 1:889 даёт 144 метра горизонтальной ошибки —
+    # больше, чем вся заявленная точность модели. Это была систематическая
+    # ошибка, а не шум: она смещала ВСЕ восстановленные отметки в одну сторону.
     by_year: dict[int, list[float]] = defaultdict(list)
+    annual: dict[int, list[float]] = defaultdict(list)
     for row in rows:
-        by_year[int(row["date"][:4])].append(float(row["water level"]))
+        year = int(row["date"][:4])
+        month = int(row["date"][5:7])
+        day = int(row["date"][8:10])
+        level = float(row["water level"])
+        annual[year].append(level)
+        if _in_summer_window(month, day):
+            by_year[year].append(level)
 
     OUT_CSV.parent.mkdir(parents=True, exist_ok=True)
     with OUT_CSV.open("w", encoding="utf-8", newline="") as handle:
@@ -82,19 +113,27 @@ def main() -> int:
             "# Датум: шкала DAHITI, НЕ Балтийская система высот (см. 01_level.py)\n"
         )
         writer = csv.writer(handle)
-        writer.writerow(["year", "level_m", "n_obs", "std_m", "used_for_training"])
+        writer.writerow(
+            ["year", "level_m", "n_obs", "std_m", "annual_mean_m", "summer_minus_annual_m",
+             "used_for_training"]
+        )
 
         kept = 0
         for year in sorted(by_year):
             values = by_year[year]
             used = len(values) >= MIN_OBS_PER_YEAR
             kept += int(used)
+            summer_mean = statistics.mean(values)
+            annual_values = annual.get(year, [])
+            annual_mean = statistics.mean(annual_values) if annual_values else None
             writer.writerow(
                 [
                     year,
-                    f"{statistics.mean(values):.3f}",
+                    f"{summer_mean:.3f}",
                     len(values),
                     f"{statistics.pstdev(values):.3f}" if len(values) > 1 else "0.000",
+                    f"{annual_mean:.3f}" if annual_mean is not None else "",
+                    f"{summer_mean - annual_mean:+.3f}" if annual_mean is not None else "",
                     int(used),
                 ]
             )

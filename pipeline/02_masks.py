@@ -36,7 +36,13 @@ YEARS = list(range(1992, 2027))
 
 # Маски раскладываются по подкаталогу области интереса: смена AOI не должна
 # молча смешивать растры разной геометрии в одной папке.
-MASK_DIR = G.RAW_DIR / f"masks_{os.getenv('TAYAZ_AOI_NAME', 'v2')}"
+# Каталог масок: по имени области интереса, либо явным путём через
+# TAYAZ_MASK_DIR (удобно для прогонов на прежней области).
+MASK_DIR = (
+    Path(os.environ["TAYAZ_MASK_DIR"])
+    if os.getenv("TAYAZ_MASK_DIR")
+    else G.RAW_DIR / f"masks_{os.getenv('TAYAZ_AOI_NAME', 'v2')}"
+)
 
 
 def build_mask_image(year: int):

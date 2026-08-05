@@ -52,7 +52,13 @@ from fitting import fit_drying_level  # noqa: E402
 from provenance import METHOD_VERSION, build_manifest  # noqa: E402
 
 # Каталог масок соответствует области интереса (см. 02_masks.py).
-MASK_DIR = G.RAW_DIR / f"masks_{os.getenv('TAYAZ_AOI_NAME', 'v2')}"
+# Каталог масок: по имени области интереса, либо явным путём через
+# TAYAZ_MASK_DIR (удобно для прогонов на прежней области).
+MASK_DIR = (
+    Path(os.environ["TAYAZ_MASK_DIR"])
+    if os.getenv("TAYAZ_MASK_DIR")
+    else G.RAW_DIR / f"masks_{os.getenv('TAYAZ_AOI_NAME', 'v2')}"
+)
 NODATA = 255
 
 
