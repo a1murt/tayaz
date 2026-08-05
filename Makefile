@@ -1,8 +1,9 @@
-.PHONY: help up down logs dev test pipeline level masks fit shift isohypse validate assets deck clean
+.PHONY: help up down logs dev test pipeline level masks fit shift isohypse validate assets deck check clean
 
 # Имя области интереса определяет каталог масок. То же значение читает
 # pipeline/03_fit.py, поэтому менять его надо в одном месте.
 AOI_NAME ?= v2
+OUT_DIR ?= data/out
 
 help:
 	@echo "TAYAZ"
@@ -12,6 +13,7 @@ help:
 	@echo "  make dev       — запустить локально без Docker"
 	@echo "  make test      — тесты"
 	@echo "  make deck      — пересобрать презентацию из артефактов"
+	@echo "  make check     — сверить набор артефактов с эталоном качества"
 	@echo ""
 	@echo "Пересборка модели (нужен доступ к Earth Engine, необязательно):"
 	@echo "  make pipeline  — все шаги предвычисления по порядку"
@@ -76,6 +78,11 @@ assets:
 # пересчёта модели, иначе на слайдах останутся числа прошлого прогона.
 deck:
 	python scripts/build_deck.py
+
+# Затвор выпуска. Пересчёт может ухудшить модель, а по карте этого не увидеть:
+# она выглядит правдоподобно при любых числах. См. docs/OPERATIONS.md, раздел 4.
+check:
+	python scripts/release.py --check $(OUT_DIR)
 
 # Удаляются маски ТЕКУЩЕЙ области, а не каталог "masks": прежняя редакция цели
 # указывала на имя, которое пайплайн уже не использует, и потому либо не делала

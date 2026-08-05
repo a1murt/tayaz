@@ -421,6 +421,49 @@ class Tayaz:
         return int(col), int(row)
 
     # --- объекты -----------------------------------------------------------
+    # Летний сезон наблюдений закрывается 15 сентября: до этой даты композит
+    # текущего года собран по неполному окну и для расчёта площадей непригоден
+    # (см. 04_validate.check_partial_year). Значит артефакт, не пересобранный
+    # после закрытия очередного сезона, отстаёт на целый год наблюдений.
+    STALE_AFTER_DAYS = 400
+
+    def _freshness(self) -> dict:
+        """Возраст набора артефактов.
+
+        Потребитель обязан видеть его РЯДОМ С ДАННЫМИ. Продукт отдаёт
+        предвычисленный снимок, и по самим числам отличить свежий набор от
+        собранного два года назад нельзя: и тот и другой выглядят одинаково
+        правдоподобно.
+        """
+        from datetime import datetime, timezone
+
+        built = self.manifest.get("built_at_utc") if self.manifest else None
+        if not built:
+            return {"age_days": None, "stale": None, "freshness_note": "дата сборки неизвестна"}
+
+        try:
+            stamp = datetime.fromisoformat(built)
+        except ValueError:
+            return {"age_days": None, "stale": None, "freshness_note": f"дата сборки нечитаема: {built}"}
+
+        if stamp.tzinfo is None:
+            stamp = stamp.replace(tzinfo=timezone.utc)
+        age = (datetime.now(timezone.utc) - stamp).days
+        stale = age > self.STALE_AFTER_DAYS
+
+        return {
+            "age_days": age,
+            "stale": stale,
+            "stale_after_days": self.STALE_AFTER_DAYS,
+            "freshness_note": (
+                "Набор артефактов не пересобирался дольше одного сезона наблюдений: "
+                "летнее окно закрывается 15 сентября, и данные отстают минимум на год. "
+                "Пересборка — см. docs/OPERATIONS.md."
+                if stale
+                else "Набор собран в пределах последнего сезона наблюдений."
+            ),
+        }
+
     def provenance(self) -> dict:
         """Происхождение артефакта в форме, пригодной для показа и ссылки."""
         if not self.manifest:
@@ -433,6 +476,7 @@ class Tayaz:
             }
         return {
             "available": True,
+            **self._freshness(),
             "method_version": self.manifest.get("method_version"),
             "fingerprint": self.manifest.get("fingerprint"),
             "built_at_utc": self.manifest.get("built_at_utc"),

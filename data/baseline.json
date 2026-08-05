@@ -1,0 +1,11 @@
+{
+ "recorded_at_utc": "2026-08-05T21:25:58+00:00",
+ "source": "data\\out",
+ "metrics": {
+  "holdout.mean_displacement_m": 168.5,
+  "jrc_cross_check.mean_agreement": 0.9296,
+  "hypsometry_check.ratio": 1.06,
+  "segments_significant": 187
+ },
+ "note": "Эталон качества выпуска. Новый набор артефактов не продвигается в рабочий каталог, если хотя бы одна метрика вышла за допуск (scripts/release.py, GATES)."
+}

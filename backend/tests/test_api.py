@@ -282,3 +282,39 @@ def test_app_starts_without_artefacts_and_says_why(tmp_path, monkeypatch) -> Non
     # вернуть модуль в нормальное состояние для остальных тестов
     monkeypatch.undo()
     importlib.reload(importlib.import_module("backend.app.main"))
+
+
+@needs_artefact
+def test_edge_segments_are_flagged_and_excluded_from_headline(client: TestClient) -> None:
+    """Сегменты у края расчётной сетки не входят в сводные числа.
+
+    У такого сегмента берег срезан границей области, а расстояние до опорной
+    линии считается преобразованием расстояний ВНУТРИ массива: ближайшая суша
+    опорного года может лежать за пределами области, и тогда берётся более
+    далёкая внутренняя — величина завышается. Публиковать их наравне с
+    остальными значило бы выдавать за измерение то, что измерено на обрубке.
+
+    Из слоя они при этом не выброшены: потребитель обязан видеть, где область
+    кончается, а не гадать, почему берег обрывается.
+    """
+    layer = client.get("/api/shift").json()
+    summary = layer["summary"]
+    features = layer["features"]
+
+    edge = [f for f in features if f["properties"].get("at_grid_edge")]
+    assert edge, "признак края не проставлен ни одному сегменту"
+    assert summary["segments_at_grid_edge"] == len(edge)
+
+    significant_edge = [f for f in edge if f["properties"]["significant"]]
+    assert summary["segments_usable"] == sum(
+        1
+        for f in features
+        if f["properties"]["significant"]
+        and not f["properties"]["exceeds_segment"]
+        and not f["properties"]["at_grid_edge"]
+    ), "сводка считает сегменты не по тем же правилам, что и слой"
+
+    assert summary["segments_usable"] < summary["segments_significant"], (
+        f"ни один из {len(significant_edge)} краевых значимых сегментов не исключён"
+    )
+    assert summary["coverage_note"], "исключение без объяснения бесполезно"

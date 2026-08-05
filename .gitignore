@@ -16,3 +16,9 @@ __pycache__/
 .venv/
 venv/
 .DS_Store
+
+# Маски, полученные лицензионно чистым путём (02_masks_open.py): такие же
+# промежуточные данные, как masks_v2, в репозиторий не идут.
+data/raw/masks_open/
+# Каталог для пересчёта перед выпуском (docs/OPERATIONS.md, раздел 4).
+data/staging/

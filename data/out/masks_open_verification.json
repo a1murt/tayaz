@@ -1,0 +1,33 @@
+{
+ "checks": [
+  {
+   "year": 2022,
+   "window": {
+    "row": 1400,
+    "col": 1200,
+    "size_px": 256
+   },
+   "scenes_read": 59,
+   "compared_pixels": 65536,
+   "agreement": 0.9982,
+   "water_share_open": 0.0314,
+   "water_share_gee": 0.0301,
+   "disagreement": "расхождений 118, из них у кромки воды 94.9% (кромка занимает 1.7% площади участка)"
+  },
+  {
+   "year": 2022,
+   "window": {
+    "row": 768,
+    "col": 1792,
+    "size_px": 256
+   },
+   "scenes_read": 52,
+   "compared_pixels": 65536,
+   "agreement": 0.9617,
+   "water_share_open": 0.6587,
+   "water_share_gee": 0.6218,
+   "disagreement": "расхождений 2512, из них у кромки воды 67.1% (кромка занимает 12.9% площади участка)"
+  }
+ ],
+ "source": "Landsat Collection 2 Level-2, USGS, общественное достояние; доступ по STAC. Сверка с масками, построенными через Google Earth Engine."
+}

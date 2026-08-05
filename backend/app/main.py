@@ -1,9 +1,13 @@
 """
 TAYAZ — HTTP-интерфейс.
 
-Отдаёт предвычисленную модель дна: карту отметок осушения, карту
-неопределённости, границу воды при любом уровне, список островов и таблицу
-сроков осушения объектов.
+Главное, что отдаёт этот слой, — измеренное смещение береговой линии по
+участкам (`/api/v1/shift`). Остальное справочное: поверхность отметок осушения,
+карта неопределённости, граница воды при заданном уровне, острова, изогипсы
+закона с коридором, реестр норм и подписываемое досье по участку.
+
+Контракт версионирован: опираться следует на `/api/v1/...`, прежние пути без
+версии продолжают работать и ведут туда же.
 
 Все растры рендерятся из numpy в PNG на лету — это дешевле, чем держать тайловый
 сервер, и позволяет приложению запускаться одной командой без внешних сервисов.
@@ -13,6 +17,10 @@ from __future__ import annotations
 
 import io
 import json
+import os
+import time
+import uuid
+from collections import deque
 from functools import lru_cache
 from pathlib import Path
 
@@ -26,6 +34,25 @@ from .model import Tayaz
 
 ROOT = Path(__file__).resolve().parents[2]
 STATIC_DIR = ROOT / "frontend" / "static"
+
+# --- настройка эксплуатации -------------------------------------------------
+# Всё, что зависит от площадки развёртывания, читается из окружения, а не зашито.
+# Умолчания выбраны так, чтобы запуск «из коробки» оставался безопасным: сеть
+# открыта на чтение, но частота ограничена, а служебные сведения не раскрываются.
+
+def _env_list(name: str, default: str) -> list[str]:
+    raw = os.getenv(name, default).strip()
+    return [item.strip() for item in raw.split(",") if item.strip()]
+
+
+ALLOWED_ORIGINS = _env_list("TAYAZ_ALLOWED_ORIGINS", "*")
+# Ограничение частоты на адрес. Дешёвое, в памяти процесса: у продукта один
+# экземпляр и нет общего хранилища, а ставить Redis ради счётчика — сложность,
+# которой здесь нечего защищать. Оно не отражает распределённую атаку и не
+# претендует на это; его задача — не дать одному клиенту занять все воркеры
+# тяжёлыми растрами.
+RATE_LIMIT_REQUESTS = int(os.getenv("TAYAZ_RATE_LIMIT", "300"))
+RATE_LIMIT_WINDOW_S = int(os.getenv("TAYAZ_RATE_WINDOW_S", "60"))
 
 app = FastAPI(
     title="TAYAZ",
@@ -44,25 +71,89 @@ app = FastAPI(
 # Разрешение, выданное на будущее, — это разрешение, о котором забудут.
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
+    allow_origins=ALLOWED_ORIGINS,
     allow_methods=["GET", "HEAD", "OPTIONS"],
     allow_headers=[],
     max_age=600,
 )
 
 
-@app.middleware("http")
-async def security_headers(request, call_next):
-    """Заголовки, которых не было ни одного.
+_requests_by_client: dict[str, deque] = {}
 
-    Приложение отдаёт статику и PNG, поэтому набор минимальный и без CSP с
-    отчётами: `nosniff` не даёт браузеру угадывать тип у растров и JSON,
-    `Referrer-Policy` не пускает внутренний адрес инстанса во внешние логи —
-    инстанс чаще всего поднят в локальной сети заказчика, а не в интернете.
+
+def _rate_limited(client: str) -> bool:
+    """Скользящее окно по адресу. Возвращает True, если лимит исчерпан.
+
+    Нулевой или отрицательный лимит выключает ограничение: это нужно для
+    прогонов, где обращения идут пачкой от одного адреса.
     """
-    response = await call_next(request)
+    if RATE_LIMIT_REQUESTS <= 0:
+        return False
+    now = time.monotonic()
+    window = _requests_by_client.setdefault(client, deque())
+    while window and now - window[0] > RATE_LIMIT_WINDOW_S:
+        window.popleft()
+    if len(window) >= RATE_LIMIT_REQUESTS:
+        return True
+    window.append(now)
+    # Словарь чистится от опустевших очередей, иначе он растёт на каждый новый
+    # адрес и превращается в утечку, заметную только через сутки работы.
+    if len(_requests_by_client) > 4096:
+        for key in [k for k, v in _requests_by_client.items() if not v]:
+            del _requests_by_client[key]
+    return False
+
+
+@app.middleware("http")
+async def operations(request, call_next):
+    """Идентификатор запроса, ограничение частоты и заголовки безопасности.
+
+    Идентификатор нужен для разбора обращений: без него жалоба «у меня отдалась
+    ерунда» неразрешима, потому что в журнале нечего искать. Он возвращается
+    клиенту и печатается в строке журнала.
+
+    Ограничение частоты и заголовки — см. пояснения у соответствующих констант.
+    """
+    request_id = request.headers.get("x-request-id") or uuid.uuid4().hex[:12]
+    client = request.client.host if request.client else "unknown"
+    started = time.monotonic()
+
+    if request.url.path.startswith("/api/") and _rate_limited(client):
+        response = Response(
+            content=json.dumps(
+                {
+                    "detail": "превышена частота запросов",
+                    "limit_per_window": RATE_LIMIT_REQUESTS,
+                    "window_seconds": RATE_LIMIT_WINDOW_S,
+                },
+                ensure_ascii=False,
+            ),
+            status_code=429,
+            media_type="application/json",
+        )
+    else:
+        response = await call_next(request)
+
+    elapsed_ms = (time.monotonic() - started) * 1000
+    response.headers["X-Request-Id"] = request_id
     response.headers.setdefault("X-Content-Type-Options", "nosniff")
     response.headers.setdefault("Referrer-Policy", "no-referrer")
+
+    if request.url.path.startswith("/api/"):
+        # Журнал строкой JSON: его читают машиной чаще, чем глазами.
+        print(
+            json.dumps(
+                {
+                    "request_id": request_id,
+                    "method": request.method,
+                    "path": request.url.path,
+                    "status": response.status_code,
+                    "ms": round(elapsed_ms, 1),
+                },
+                ensure_ascii=False,
+            ),
+            flush=True,
+        )
     return response
 
 _model: Tayaz | None = None
@@ -106,6 +197,33 @@ def health() -> dict:
         "fingerprint": provenance.get("fingerprint"),
         "provenance_available": provenance["available"],
     }
+
+
+@app.get("/api/live")
+def live() -> dict:
+    """Жив ли процесс. Ничего не проверяет и не должен.
+
+    Разделение с готовностью не формальность: перезапускать контейнер, у
+    которого не доехали артефакты, бессмысленно — после перезапуска они не
+    появятся, а оркестратор будет крутить его вечно. Живость отвечает на вопрос
+    «нужен ли перезапуск», готовность — «можно ли слать трафик».
+    """
+    return {"status": "alive"}
+
+
+@app.get("/api/ready")
+def ready() -> Response:
+    """Готово ли приложение отдавать данные."""
+    payload = {"status": "ready" if _model is not None else "not_ready"}
+    if _model is None:
+        payload["reason"] = _load_error
+        return Response(
+            content=json.dumps(payload, ensure_ascii=False),
+            status_code=503,
+            media_type="application/json",
+        )
+    payload["fingerprint"] = _model.provenance().get("fingerprint")
+    return Response(content=json.dumps(payload, ensure_ascii=False), media_type="application/json")
 
 
 @app.get("/api/meta")
@@ -510,6 +628,41 @@ def dossier(
     if format == "html":
         return Response(content=render_html(data), media_type="text/html; charset=utf-8")
     return data
+
+
+def _publish_versioned_contract() -> int:
+    """Дублирует все маршруты под /api/v1.
+
+    ЗАЧЕМ. Продукт отдаёт данные в чужие системы, и путь без версии — обещание,
+    которого нельзя сдержать: любое изменение схемы ломает потребителя молча.
+    Версионированный путь объявляет контракт, а прежний остаётся работать, чтобы
+    уже выданные ссылки не превратились в 404.
+
+    Дублирование программное, а не копированием обработчиков: две руками
+    написанные копии разъедутся при первой же правке, и разъедутся тихо.
+    """
+    from fastapi.routing import APIRoute
+
+    added = 0
+    for route in list(app.routes):
+        if not isinstance(route, APIRoute) or not route.path.startswith("/api/"):
+            continue
+        app.add_api_route(
+            "/api/v1" + route.path[len("/api") :],
+            route.endpoint,
+            methods=list(route.methods or ["GET"]),
+            response_model=route.response_model,
+            name=f"v1_{route.name}",
+            # Из схемы скрыт ПРЕЖНИЙ путь, а не версионированный: в документации
+            # должен быть виден тот контракт, на который следует опираться.
+            include_in_schema=True,
+        )
+        route.include_in_schema = False
+        added += 1
+    return added
+
+
+_VERSIONED_ROUTES = _publish_versioned_contract()
 
 
 if STATIC_DIR.exists():
