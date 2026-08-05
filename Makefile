@@ -55,8 +55,16 @@ fit:
 shift:
 	python pipeline/06_shift.py
 
+# Смещение датума и его интервал передаются ЯВНО и не имеют значений по
+# умолчанию в самом скрипте: это предположение, а не измерение, и оно обязано
+# быть видно в месте вызова. Числа ниже — оценка по двум парам значений
+# (DECISIONS.md, D-02), и они подлежат замене на величину из геодезических
+# материалов, после чего коридор сузится примерно втрое.
+DATUM_SHIFT ?= -0.51
+DATUM_CI ?= 0.46
+
 isohypse:
-	python pipeline/07_isohypse.py
+	python pipeline/07_isohypse.py --datum-shift $(DATUM_SHIFT) --datum-ci $(DATUM_CI)
 
 validate:
 	python pipeline/04_validate.py

@@ -99,6 +99,7 @@ const STRINGS = {
     year_out_prefix: "≈",
     year_out_suffix: "год",
     source_prefix: "Источник:",
+    source_status_prefix: "Статус источника:",
 
     stat_water: "площадь воды, км²",
     stat_land_gain: "суши прибавилось, км²",
@@ -130,7 +131,8 @@ const STRINGS = {
 
     probe_title: "Точка",
     probe_hint: "Кликните по карте, чтобы узнать, что модель знает о точке.",
-    probe_level: "отметка",
+    probe_level: "отметка осушения",
+    probe_scale: "шкала DAHITI, не Балтийская система высот",
     probe_years: "лет наблюдений",
     probe_errors: "несогласованных",
     probe_submerged: "при выбранном уровне — под водой",
@@ -669,6 +671,11 @@ async function onMapClickProbe(event) {
     }),
     document.createTextNode(` ± ${probe.uncertainty_m.toFixed(2)}`),
     el("br"),
+    // Шкала называется прямо у числа, а не в оговорке внизу панели. Без неё
+    // «−27,43 м» визуально неотличимо от отметки в Балтийской системе, которой
+    // оперирует закон, — а датумы разные, и складывать их нельзя.
+    el("small", { cls: "muted", text: t("probe_scale") }),
+    el("br"),
     document.createTextNode(
       `${t("probe_years")}: ${probe.n_valid_years}, ${t("probe_errors")}: ${probe.fit_errors}`
     ),
@@ -919,9 +926,16 @@ async function setupReference(scenarios) {
   );
   const describe = () => {
     const scenario = state.scenarios.find((s) => s.key === state.scenario);
-    $("scenario-desc").textContent = scenario
-      ? `${scenario.description} ${t("source_prefix")} ${scenario.source}`
-      : "";
+    // Статус источника печатается рядом с самим источником. Два из трёх
+    // сценариев — чужие прогнозы, реквизиты которых не сверены; подавать их
+    // наравне с собственным расчётом значило бы выдавать пересказ за факт.
+    const parts = scenario
+      ? [scenario.description, `${t("source_prefix")} ${scenario.source}`]
+      : [];
+    if (scenario && scenario.source_status) {
+      parts.push(`${t("source_status_prefix")} ${scenario.source_status}`);
+    }
+    $("scenario-desc").textContent = parts.join(" ");
   };
   select.addEventListener("change", () => {
     state.scenario = select.value;
