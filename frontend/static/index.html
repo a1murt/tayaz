@@ -3,75 +3,110 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>TAYAZ — обученная батиметрия мелководья Каспия</title>
+<title>TAYAZ — измеренное смещение береговой линии</title>
 <link rel="stylesheet" href="vendor/maplibre-gl.css" />
 <link rel="stylesheet" href="style.css" />
 </head>
+<!--
+  Разметка намеренно пустая по тексту: все подписи проставляет app.js из одного
+  словаря STRINGS по атрибуту data-t. Это условие для будущих казахской и
+  английской версий — переводить придётся один объект, а не разметку.
+-->
 <body>
 <div id="app">
   <aside id="panel">
     <header>
-      <h1>TAYAZ <span>Таяз</span></h1>
-      <p class="sub">Обученная батиметрия мелководья и прогноз осушения<br />казахстанского сектора Каспийского моря</p>
+      <h1>TAYAZ <span data-t="brand_native"></span></h1>
+      <p class="sub" data-t="tagline"></p>
     </header>
 
-    <section class="block">
-      <label class="lbl" for="scenario">Сценарий падения уровня</label>
-      <select id="scenario"></select>
-      <p id="scenario-desc" class="hint"></p>
-    </section>
+    <nav class="tabs" id="mode-tabs">
+      <button type="button" data-mode="shift" class="on" data-t="tab_shift"></button>
+      <button type="button" data-mode="reference" data-t="tab_reference"></button>
+    </nav>
 
-    <section class="block">
-      <div class="row">
-        <label class="lbl" for="level">Уровень моря</label>
-        <output id="level-out">—</output>
+    <!-- ГЛАВНЫЙ ЭКРАН: измеренное смещение берега -->
+    <div id="view-shift" class="view">
+      <div id="shift-status" class="notice hidden"></div>
+
+      <section class="block" id="summary-block">
+        <span class="lbl" data-t="summary_title"></span>
+        <div class="stats" id="shift-stats"></div>
+        <p class="hint" id="shift-window"></p>
+      </section>
+
+      <section class="block">
+        <span class="lbl" data-t="segment_title"></span>
+        <p class="hint" data-t="segment_hint"></p>
+        <div id="segment-card" class="card"></div>
+      </section>
+
+      <section class="block">
+        <span class="lbl" data-t="method_title"></span>
+        <p class="hint" id="method-note"></p>
+      </section>
+    </div>
+
+    <!-- ВТОРИЧНЫЙ ЭКРАН: восстановленная поверхность и уровень -->
+    <div id="view-reference" class="view hidden">
+      <p class="warn" data-t="ref_warning"></p>
+
+      <div id="ref-unavailable" class="notice hidden"></div>
+
+      <div id="ref-body">
+        <section class="block">
+          <label class="lbl" for="scenario" data-t="scenario_label"></label>
+          <select id="scenario"></select>
+          <p id="scenario-desc" class="hint"></p>
+        </section>
+
+        <section class="block">
+          <div class="row">
+            <label class="lbl" for="level" data-t="level_label"></label>
+            <output id="level-out">—</output>
+          </div>
+          <input type="range" id="level" step="0.01" />
+          <div class="row small">
+            <span id="year-out">—</span>
+            <span id="range-note"></span>
+          </div>
+          <div id="extrap" class="warn hidden"></div>
+        </section>
+
+        <section class="block stats" id="ref-stats"></section>
+
+        <section class="block">
+          <span class="lbl" data-t="ref_layer_label"></span>
+          <div class="tabs" id="layer-tabs">
+            <button type="button" data-layer="surface" class="on" data-t="layer_surface"></button>
+            <button type="button" data-layer="relief" data-t="layer_relief"></button>
+            <button type="button" data-layer="uncertainty" data-t="layer_uncertainty"></button>
+          </div>
+          <p class="hint" id="layer-hint"></p>
+        </section>
+
+        <section class="block">
+          <span class="lbl" data-t="probe_title"></span>
+          <p class="hint" data-t="probe_hint"></p>
+          <div id="probe" class="mono"></div>
+        </section>
+
+        <section class="block">
+          <span class="lbl" data-t="validation_title"></span>
+          <div id="validation" class="mono"></div>
+        </section>
       </div>
-      <input type="range" id="level" step="0.01" />
-      <div class="row small">
-        <span id="year-out">—</span>
-        <span id="range-note"></span>
-      </div>
-      <div id="extrap" class="warn hidden"></div>
-    </section>
-
-    <section class="block stats">
-      <div class="stat"><b id="s-water">—</b><span>площадь воды, км²</span></div>
-      <div class="stat"><b id="s-dry">—</b><span id="s-dry-label">суши прибавилось, км²</span></div>
-      <div class="stat"><b id="s-isl">—</b><span>островов осталось</span></div>
-      <div class="stat"><b id="s-isl-area">—</b><span>их площадь, км²</span></div>
-    </section>
-
-    <section class="block">
-      <label class="lbl">Слой</label>
-      <div class="tabs" id="layer-tabs">
-        <button data-layer="surface" class="on">Вода / суша</button>
-        <button data-layer="bathymetry">Дно</button>
-        <button data-layer="uncertainty">Погрешность</button>
-      </div>
-      <p class="hint" id="layer-hint"></p>
-    </section>
-
-    <section class="block" id="probe-block">
-      <label class="lbl">Точка</label>
-      <p class="hint">Кликните по карте, чтобы узнать, что модель знает о точке.</p>
-      <div id="probe" class="mono"></div>
-    </section>
-
-    <section class="block" id="valid-block">
-      <label class="lbl">Проверка модели</label>
-      <div id="validation" class="mono"></div>
-    </section>
+    </div>
 
     <footer>
-      <p class="disclaim" id="disclaimer">—</p>
-      <p class="src">Landsat C2 L2 · DAHITI (Schwatke et al., 2015) · JRC GSW · OpenStreetMap ODbL</p>
+      <p class="src" data-t="sources"></p>
     </footer>
   </aside>
 
   <main id="map-wrap">
     <div id="map"></div>
-    <div id="legend" class="legend"></div>
-    <div id="loading" class="loading hidden">считаю…</div>
+    <div id="legend" class="legend hidden"></div>
+    <div id="loading" class="loading hidden" data-t="loading"></div>
   </main>
 </div>
 <script src="vendor/maplibre-gl.js"></script>

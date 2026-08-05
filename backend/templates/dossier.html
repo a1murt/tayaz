@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>$doc_title</title>
+<style>
+/* Досье печатают и подшивают в состав исходных данных проекта, поэтому вёрстка
+   рассчитана на A4 и на чёрно-белую печать: ни одного смыслового различия,
+   выраженного только цветом. Внешних шрифтов и стилей нет — документ обязан
+   открываться без сети. */
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 24px;
+  font: 15px/1.55 Georgia, "Times New Roman", serif;
+  color: #16181d;
+  background: #f4f4f2;
+}
+.sheet {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 36px 40px 28px;
+  background: #fff;
+  border: 1px solid #d8d8d4;
+}
+h1 { font-size: 24px; margin: 0 0 4px; line-height: 1.25; }
+h2 {
+  font-size: 17px;
+  margin: 32px 0 10px;
+  padding-bottom: 5px;
+  border-bottom: 2px solid #16181d;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+h3 { font-size: 15px; margin: 18px 0 8px; }
+p { margin: 0 0 10px; }
+.sub { color: #55585f; font-size: 14px; margin: 0 0 18px; }
+table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+th, td { padding: 5px 8px; border-bottom: 1px solid #e2e2de; text-align: left; vertical-align: top; }
+th { font-weight: 700; border-bottom: 1.5px solid #9a9a94; white-space: nowrap; }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.meta td:first-child { width: 34%; color: #55585f; }
+.mono { font-family: "Courier New", monospace; font-size: 12.5px; word-break: break-all; }
+
+/* Главное число продукта. Величина и её коридор неопределённости показаны
+   рядом и одним кеглем: интервал — часть измерения, а не примечание к нему. */
+.cards { display: flex; flex-wrap: wrap; gap: 12px; margin: 14px 0 6px; }
+.card { flex: 1 1 210px; border: 1.5px solid #16181d; padding: 12px 14px; }
+.card .label { font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; color: #55585f; }
+.card .value { font-size: 27px; font-weight: 700; margin: 4px 0 2px; font-variant-numeric: tabular-nums; }
+.card .ci { font-size: 13px; color: #33363c; }
+
+.note { font-size: 13.5px; color: #33363c; background: #f6f6f3; border-left: 3px solid #9a9a94; padding: 9px 12px; margin: 12px 0; }
+.warn { border-left-color: #16181d; background: #efefe9; }
+.limits li, .sources li { margin-bottom: 8px; }
+ul { margin: 8px 0 10px; padding-left: 22px; }
+.norm { border-left: 3px solid #16181d; padding: 2px 0 2px 12px; margin: 0 0 16px; }
+.norm .head { font-size: 13.5px; color: #55585f; }
+.norm blockquote { margin: 6px 0; font-style: italic; }
+.norm .tail { font-size: 12.5px; color: #55585f; }
+.tag { display: inline-block; font-size: 11.5px; border: 1px solid #9a9a94; padding: 0 5px; border-radius: 2px; color: #33363c; }
+footer { margin-top: 30px; padding-top: 14px; border-top: 1px solid #d8d8d4; font-size: 12.5px; color: #45484f; }
+a { color: inherit; }
+@media print {
+  body { background: #fff; padding: 0; font-size: 11pt; }
+  .sheet { border: 0; max-width: none; padding: 0; }
+  h2 { page-break-after: avoid; }
+  table { page-break-inside: auto; }
+  tr { page-break-inside: avoid; }
+}
+</style>
+</head>
+<body>
+<div class="sheet">
+
+<h1>$doc_title</h1>
+<p class="sub">$site_name</p>
+
+<table class="meta">
+$header_rows
+</table>
+
+<h2>1. Измеренное смещение береговой линии за десятилетие</h2>
+$headline_block
+
+<h3>Сегменты внутри участка</h3>
+$segments_table
+
+<h2>2. Ряд наблюдений, на котором построена оценка</h2>
+$series_table
+$series_notes
+
+<h2>3. Правовая привязка</h2>
+$legal_block
+
+<h2>4. Ограничения</h2>
+<ul class="limits">
+$limits_items
+</ul>
+<div class="note warn">$limits_statement</div>
+
+<footer>
+<h3>Источники данных и лицензии</h3>
+<ul class="sources">
+$sources_items
+</ul>
+<h3>Воспроизведение</h3>
+<table class="meta">
+$reproduce_rows
+</table>
+<p>$lang_note</p>
+</footer>
+
+</div>
+</body>
+</html>
