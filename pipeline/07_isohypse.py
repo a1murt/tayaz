@@ -289,11 +289,22 @@ def main() -> int:
     # здесь занизило бы коридор.
     sigma = uncertainty + args.datum_ci
 
-    with np.errstate(invalid="ignore", divide="ignore"):
-        halfwidth = np.where(
-            np.isfinite(slope) & (slope >= args.min_slope), sigma / slope, np.inf
-        )
-    resolvable = np.isfinite(halfwidth) & (halfwidth <= args.max_halfwidth_m) & valid
+    def corridor(sigma_field: np.ndarray):
+        with np.errstate(invalid="ignore", divide="ignore"):
+            hw = np.where(
+                np.isfinite(slope) & (slope >= args.min_slope), sigma_field / slope, np.inf
+            )
+        return hw, np.isfinite(hw) & (hw <= args.max_halfwidth_m) & valid
+
+    halfwidth, resolvable = corridor(sigma)
+
+    # Тот же расчёт при ТОЧНО ИЗВЕСТНОМ датуме. Считается всегда и попадает в
+    # сводку, потому что это главный вывод слоя: он показывает, сколько коридора
+    # даёт незнание высотной системы, а сколько — сама модель. Раньше эту
+    # величину получали вторым запуском с `--datum-ci 0`, и второй запуск
+    # ПЕРЕЗАПИСЫВАЛ сводку первого — в артефакте оставался контрфакт вместо
+    # рабочего слоя, причём молча.
+    halfwidth_exact, resolvable_exact = corridor(uncertainty)
 
     cell_px = max(1, int(round(args.cell_km * 1000 / scale_m)))
     print(
@@ -396,6 +407,14 @@ def main() -> int:
         finite = hw_contour[np.isfinite(hw_contour)]
         slope_unknown = int(np.count_nonzero(~np.isfinite(hw_contour)))
 
+        # Контрфакт: контур тот же (он зависит от смещения датума, а не от его
+        # интервала), меняются только ширина коридора и разрешимость.
+        h_exact = h_pair & resolvable_exact[:, :-1] & resolvable_exact[:, 1:]
+        v_exact = v_pair & resolvable_exact[:-1, :] & resolvable_exact[1:, :]
+        hw_exact = halfwidth_exact[on_contour]
+        finite_exact = hw_exact[np.isfinite(hw_exact)]
+        exact_len_m = int(h_exact.sum() + v_exact.sum()) * scale_m
+
         # Полоса: пиксели, отметка которых отличается от целевой не больше, чем на
         # суммарную вертикальную неопределённость. Это и есть коридор — его
         # горизонтальная ширина по построению равна 2 * sigma / уклон.
@@ -442,6 +461,25 @@ def main() -> int:
                     float(np.percentile(finite, 90)) if finite.size else float("nan"), 1
                 ),
                 "halfwidth_percentiles_m": percentile_curve(finite),
+                "datum_exact_counterfactual": {
+                    "halfwidth_median_m": _num(
+                        float(np.median(finite_exact)) if finite_exact.size else float("nan"), 1
+                    ),
+                    "resolvable_share": _num(exact_len_m / contour_len_m, 3),
+                    "resolvable_length_km": _num(exact_len_m / 1000, 1),
+                    "datum_share_of_corridor": _num(
+                        1 - float(np.median(finite_exact)) / float(np.median(finite))
+                        if finite.size and finite_exact.size and float(np.median(finite)) > 0
+                        else float("nan"),
+                        3,
+                    ),
+                    "note": (
+                        "Тот же слой при точно известном смещении датума (интервал датума "
+                        "обнулён). Разность двух коридоров — цена незнания высотной системы: "
+                        "она показывает, что даёт больше, геодезическая привязка или уточнение "
+                        "модели. Величина СЧИТАЕТСЯ, а не берётся из отдельного запуска."
+                    ),
+                },
                 "cross_check": {
                     "band_area_km2": _num(band_area_km2, 1),
                     "width_from_area_m": _num(width_from_area_m, 1),
@@ -484,6 +522,12 @@ def main() -> int:
         print(
             f"    полуширина коридора, м: p10 {pct['10']}, p25 {pct['25']}, "
             f"p50 {pct['50']}, p75 {pct['75']}, p90 {pct['90']}"
+        )
+        exact = report["datum_exact_counterfactual"]
+        print(
+            f"    при точно известном датуме: полуширина {exact['halfwidth_median_m']} м, "
+            f"разрешимо {exact['resolvable_share'] * 100:.1f}% "
+            f"(незнание датума даёт {exact['datum_share_of_corridor'] * 100:.0f}% коридора)"
         )
         print(f"    объектов полосы: {len(cells)} (ячейка {args.cell_km} км)\n")
 

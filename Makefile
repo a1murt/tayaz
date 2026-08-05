@@ -1,4 +1,8 @@
-.PHONY: help up down logs dev test pipeline masks fit validate assets clean
+.PHONY: help up down logs dev test pipeline level masks fit shift isohypse validate assets deck clean
+
+# Имя области интереса определяет каталог масок. То же значение читает
+# pipeline/03_fit.py, поэтому менять его надо в одном месте.
+AOI_NAME ?= v2
 
 help:
 	@echo "TAYAZ"
@@ -7,12 +11,16 @@ help:
 	@echo "  make logs      — логи контейнера"
 	@echo "  make dev       — запустить локально без Docker"
 	@echo "  make test      — тесты"
+	@echo "  make deck      — пересобрать презентацию из артефактов"
 	@echo ""
 	@echo "Пересборка модели (нужен доступ к Earth Engine, необязательно):"
 	@echo "  make pipeline  — все шаги предвычисления по порядку"
+	@echo "  make level     — ряд уровня по летнему окну"
 	@echo "  make masks     — годовые водные маски 1992-2026"
 	@echo "  make fit       — подгонка отметок осушения"
-	@echo "  make validate  — проверка на отложенных годах"
+	@echo "  make shift     — ЯДРО: смещение береговой линии по участкам"
+	@echo "  make isohypse  — справочные изогипсы с коридором неопределённости"
+	@echo "  make validate  — четыре независимые проверки"
 
 up:
 	docker compose up -d --build
@@ -30,14 +38,25 @@ dev:
 test:
 	python -m pytest backend/tests -q
 
-pipeline: masks fit validate assets
+# Порядок важен: смещение и изогипсы читают fit.npz, проверка читает и маски,
+# и подгонку. Прежняя редакция цели не собирала ни 06_shift, ни 07_isohypse —
+# то есть `make pipeline` не строил главный артефакт продукта.
+pipeline: level masks fit shift isohypse validate assets
+
+level:
+	python pipeline/01_level.py
 
 masks:
 	python pipeline/02_masks.py
 
 fit:
-	python pipeline/01_level.py
 	python pipeline/03_fit.py
+
+shift:
+	python pipeline/06_shift.py
+
+isohypse:
+	python pipeline/07_isohypse.py
 
 validate:
 	python pipeline/04_validate.py
@@ -45,5 +64,13 @@ validate:
 assets:
 	python pipeline/05_assets.py
 
+# Презентация собирается из data/out и потому обязана пересобираться после
+# пересчёта модели, иначе на слайдах останутся числа прошлого прогона.
+deck:
+	python scripts/build_deck.py
+
+# Удаляются маски ТЕКУЩЕЙ области, а не каталог "masks": прежняя редакция цели
+# указывала на имя, которое пайплайн уже не использует, и потому либо не делала
+# ничего, либо сносила данные другого прогона.
 clean:
-	rm -rf data/raw/masks
+	rm -rf data/raw/masks_$(AOI_NAME)
