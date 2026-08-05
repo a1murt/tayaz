@@ -40,12 +40,17 @@ MASK_DIR = G.RAW_DIR / f"masks_{os.getenv('TAYAZ_AOI_NAME', 'v2')}"
 
 
 def build_mask_image(year: int):
-    """Бинарная водная маска года как ee.Image (uint8, 255 = нет данных)."""
-    mndwi, _ = G.landsat_summer_mndwi(year)
-    water = mndwi.gt(0).rename("water")
-    # unmask(255) превращает пиксели без валидных наблюдений в явный код 255,
-    # чтобы отличать «сухо» от «не знаем» — это принципиально для регрессии.
-    return water.unmask(255).toUint8()
+    """Бинарная водная маска года как ee.Image (uint8, 255 = нет данных).
+
+    Порог 0,5 по доле «водных» наблюдений тождественен порогу 0 по медиане
+    MNDWI, но не требует держать все значения пикселя в памяти — см.
+    gee_common.landsat_water_fraction.
+    """
+    fraction, observations = G.landsat_water_fraction(year)
+    water = fraction.gt(0.5).rename("water")
+    # Где ни одного валидного наблюдения — явный код 255: «сухо» и «не знаем»
+    # обязаны различаться, иначе регрессия обучится на пропусках.
+    return water.updateMask(observations.gt(0)).unmask(255).toUint8()
 
 
 def main() -> int:

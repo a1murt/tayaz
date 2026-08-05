@@ -126,11 +126,8 @@ def _mask_and_index(image, green_band: str, swir_band: str):
     return mndwi.updateMask(bad.Not())
 
 
-def landsat_summer_mndwi(year: int):
-    """Медианный летний композит MNDWI за год по всем доступным сенсорам.
-
-    Медиана, а не среднее: устойчива к остаточным облакам и бликам.
-    """
+def landsat_summer_collection(year: int):
+    """Коллекция летних сцен года с посчитанным MNDWI и убранными облаками."""
     import ee
 
     region = aoi()
@@ -150,14 +147,35 @@ def landsat_summer_mndwi(year: int):
     merged = ee.ImageCollection(parts[0])
     for extra in parts[1:]:
         merged = merged.merge(extra)
+    return merged
 
-    return merged.median().rename("mndwi"), merged.size()
+
+def landsat_water_fraction(year: int):
+    """Доля летних сцен, в которых пиксель классифицирован как вода, и их число.
+
+    ПОЧЕМУ НЕ МЕДИАНА КОМПОЗИТА. Изначально маска считалась как median(MNDWI) > 0.
+    На расширенной области интереса при сотне с лишним сцен это упирается в
+    ответ Earth Engine «User memory limit exceeded»: медиана обязана держать все
+    значения пикселя одновременно.
+
+    Замена точная, а не приблизительная. Для непрерывной величины
+        median(x) > 0  <=>  более половины наблюдений больше нуля
+                       <=>  mean( 1[x > 0] ) > 0.5
+    то есть порог по медиане тождественно равен порогу 0,5 по доле «водных»
+    наблюдений. Среднее считается потоково и памяти почти не требует.
+
+    Возвращает (доля воды, число валидных наблюдений) — второе нужно, чтобы
+    отличить «сухо» от «нет данных».
+    """
+    binary = landsat_summer_collection(year).map(
+        lambda image: image.select("mndwi").gt(0).rename("water")
+    )
+    return binary.mean().rename("fraction"), binary.count().rename("observations")
 
 
 def landsat_scene_count(year: int) -> int:
     """Сколько летних сцен Landsat доступно над AOI в этом году."""
-    _, size = landsat_summer_mndwi(year)
-    return int(size.getInfo())
+    return int(landsat_summer_collection(year).size().getInfo())
 
 
 def fetch_array(image, scale: int = SCALE_M, retries: int = 4) -> np.ndarray:
@@ -168,6 +186,7 @@ def fetch_array(image, scale: int = SCALE_M, retries: int = 4) -> np.ndarray:
     для предвычисления достаточно чистого numpy.
     """
     last_error: Optional[Exception] = None
+    detail = ""
     for attempt in range(retries):
         try:
             url = image.getDownloadURL(
@@ -175,11 +194,28 @@ def fetch_array(image, scale: int = SCALE_M, retries: int = 4) -> np.ndarray:
             )
             raw = urllib.request.urlopen(url, timeout=600).read()
             return np.load(io.BytesIO(raw))
-        except (urllib.error.URLError, urllib.error.HTTPError, OSError) as exc:
+        except urllib.error.HTTPError as exc:
+            # Тело ответа Earth Engine содержит настоящую причину ("User memory
+            # limit exceeded", "Image.reduce: too many pixels" и т.п.). Без него
+            # в логе остаётся бесполезное "HTTP Error 400: Bad Request", и на
+            # диагностику уходит час.
+            try:
+                detail = exc.read().decode("utf-8", "replace")[:400]
+            except Exception:  # noqa: BLE001 — тело может быть уже прочитано
+                detail = ""
+            last_error = exc
+            if exc.code == 400:
+                # 400 — это отказ по существу запроса, повторять бессмысленно.
+                break
+            time.sleep(4 * (attempt + 1))
+        except (urllib.error.URLError, OSError) as exc:
             last_error = exc
             # GEE отдаёт 429/500 при перегрузке — экспоненциальная пауза.
             time.sleep(4 * (attempt + 1))
-    raise RuntimeError(f"не удалось скачать растр после {retries} попыток") from last_error
+    raise RuntimeError(
+        f"не удалось скачать растр: {last_error}"
+        + (f" | ответ Earth Engine: {detail}" if detail else "")
+    ) from last_error
 
 
 def grid_meta(shape: tuple[int, int]) -> dict:
