@@ -63,6 +63,7 @@ from scipy import stats
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import gee_common as G  # noqa: E402
+from country import attribute as attribute_country  # noqa: E402
 from geo import grid_from_meta  # noqa: E402
 from provenance import METHOD_VERSION  # noqa: E402
 
@@ -233,6 +234,8 @@ def main() -> int:
             centre_lon, centre_lat = grid.pixel_to_lonlat(col0 + step / 2, row0 + step / 2)
 
             segment_size_m = step * G.SCALE_M
+            nearest_country, country_confident = attribute_country(centre_lon, centre_lat)
+            in_kz = bool(nearest_country[0] == "Kazakhstan")
 
             # Сегмент у КРАЯ РАСТРА измерен по неполным данным, и это не мелочь.
             # Расстояние до опорной линии считается преобразованием расстояний
@@ -244,6 +247,18 @@ def main() -> int:
             # Граница области — прямоугольник в градусах, а растр лежит в UTM,
             # поэтому проверяется положение в СЕТКЕ, а не в широте с долготой:
             # края растра и края прямоугольника — разные линии.
+            # Отнесение к стране. Область — прямоугольник, и на расширенной
+            # редакции в него попадает чужой берег: туркменский и залив
+            # Кара-Богаз-Гол. Публиковать по ним измерения нельзя, и дело не в
+            # качестве чисел: вся правовая рамка продукта казахстанская, а
+            # Правила № 120-НҚ к берегу Туркменистана не применяются.
+            #
+            # Отнесение идёт по БЛИЖАЙШЕЙ суше, а не по близости суши
+            # Казахстана. Контур LSIB — суша, море в него не входит, поэтому у
+            # уреза, отступившего на десятки километров, «расстояние до суши
+            # Казахстана» велико: проверка на близость отбрасывала как чужой
+            # именно Северный Култук с максимальным измеренным отступлением.
+
             at_grid_edge = (
                 row0 == 0
                 or col0 == 0
@@ -275,6 +290,13 @@ def main() -> int:
                         # внутри сегмента» смысла не имеет.
                         "exceeds_segment": bool(abs(shift) > segment_size_m),
                         "at_grid_edge": bool(at_grid_edge),
+                        "in_kazakhstan": in_kz,
+                        "nearest_country": str(nearest_country[0]),
+                        # Неуверенное отнесение — участок у стыка границ, где
+                        # вторая страна почти так же близка. Морских границ
+                        # секторов Каспия в открытых наборах нет, и приписывать
+                        # такой участок одной стороне было бы домыслом.
+                        "country_confident": bool(country_confident[0]),
                     },
                 }
             )
@@ -284,6 +306,7 @@ def main() -> int:
         if f["properties"]["significant"]
         and not f["properties"]["exceeds_segment"]
         and not f["properties"]["at_grid_edge"]
+        and f["properties"]["in_kazakhstan"]
     ]
     shifts = np.array([f["properties"]["shift_m"] for f in usable]) if usable else np.array([])
 
@@ -348,14 +371,25 @@ def main() -> int:
         "segments_significant": sum(1 for f in features if f["properties"]["significant"]),
         "segments_exceeding_cell": sum(1 for f in features if f["properties"]["exceeds_segment"]),
         "segments_at_grid_edge": sum(1 for f in features if f["properties"]["at_grid_edge"]),
+        "segments_outside_kazakhstan": sum(
+            1 for f in features if not f["properties"]["in_kazakhstan"]
+        ),
+        "segments_country_ambiguous": sum(
+            1 for f in features if not f["properties"]["country_confident"]
+        ),
         "segments_usable": len(usable),
         "coverage_note": (
             "Сегменты у края расчётной сетки исключены из сводных чисел: там берег "
             "срезан границей области, а расстояние до опорной линии считается до "
             "ближайшей суши ВНУТРИ массива и потому завышено. Они остаются в слое с "
             "признаком at_grid_edge, чтобы их было видно, но измерением не считаются. "
-            "Область интереса не покрывает всё казахстанское побережье: южнее её "
-            "границы остаётся около 89 км берега."
+            "Сегменты, у которых ближайшая суша принадлежит не Казахстану, в сводные "
+            "числа тоже не входят: "
+            "область — прямоугольник, и в неё попадает чужой берег, к которому "
+            "казахстанская правовая рамка продукта неприменима. Отнесение идёт по "
+            "близости суши Казахстана (data/kazakhstan_aoi.geojson) и морских "
+            "границ секторов Каспия не определяет — их задают соглашения по "
+            "срединной линии, и в открытых наборах их нет."
         ),
         "shift_median_m": round(float(np.median(shifts)), 1) if shifts.size else None,
         "shift_p90_m": round(float(np.percentile(shifts, 90)), 1) if shifts.size else None,
@@ -404,6 +438,7 @@ def main() -> int:
     print(f"  значимых: {summary['segments_significant']}")
     print(f"  смещение вышло за ячейку (исключены): {summary['segments_exceeding_cell']}")
     print(f"  у края расчётной сетки (исключены):   {summary['segments_at_grid_edge']}")
+    print(f"  вне территории Казахстана (исключены): {summary['segments_outside_kazakhstan']}")
     print(f"  пригодных к публикации: {len(usable)}")
     if shifts.size:
         print(
