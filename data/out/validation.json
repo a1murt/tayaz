@@ -79,5 +79,225 @@
   "spearman": 0.3593,
   "median_offset_m": 0.527,
   "note": "Датумы ETOPO1 и DAHITI различаются, поэтому значим не сдвиг, а согласованность структуры. Разрешение ETOPO1 около 1,8 км против 120 м у TAYAZ."
+ },
+ "hypsometry_check": {
+  "per_year": [
+   {
+    "year": 1993,
+    "level_m": -26.397,
+    "observed_land_km2": 21952.5,
+    "modelled_land_km2": 21940.2
+   },
+   {
+    "year": 1994,
+    "level_m": -26.194,
+    "observed_land_km2": 21837.8,
+    "modelled_land_km2": 21272.1
+   },
+   {
+    "year": 1995,
+    "level_m": -26.085,
+    "observed_land_km2": 21550.4,
+    "modelled_land_km2": 21217.9
+   },
+   {
+    "year": 1996,
+    "level_m": -26.311,
+    "observed_land_km2": 21703.3,
+    "modelled_land_km2": 21768.1
+   },
+   {
+    "year": 1997,
+    "level_m": -26.449,
+    "observed_land_km2": 22064.6,
+    "modelled_land_km2": 22178.8
+   },
+   {
+    "year": 1998,
+    "level_m": -26.424,
+    "observed_land_km2": 21774.0,
+    "modelled_land_km2": 22091.1
+   },
+   {
+    "year": 1999,
+    "level_m": -26.474,
+    "observed_land_km2": 21849.0,
+    "modelled_land_km2": 22280.2
+   },
+   {
+    "year": 2000,
+    "level_m": -26.541,
+    "observed_land_km2": 21964.6,
+    "modelled_land_km2": 22428.6
+   },
+   {
+    "year": 2001,
+    "level_m": -26.621,
+    "observed_land_km2": 22300.2,
+    "modelled_land_km2": 22528.7
+   },
+   {
+    "year": 2002,
+    "level_m": -26.617,
+    "observed_land_km2": 22598.2,
+    "modelled_land_km2": 22499.7
+   },
+   {
+    "year": 2003,
+    "level_m": -26.548,
+    "observed_land_km2": 22531.9,
+    "modelled_land_km2": 22460.0
+   },
+   {
+    "year": 2004,
+    "level_m": -26.463,
+    "observed_land_km2": 22106.0,
+    "modelled_land_km2": 22227.7
+   },
+   {
+    "year": 2005,
+    "level_m": -26.385,
+    "observed_land_km2": 21945.9,
+    "modelled_land_km2": 21871.3
+   },
+   {
+    "year": 2006,
+    "level_m": -26.481,
+    "observed_land_km2": 22469.1,
+    "modelled_land_km2": 22377.4
+   },
+   {
+    "year": 2007,
+    "level_m": -26.523,
+    "observed_land_km2": 22172.6,
+    "modelled_land_km2": 22389.8
+   },
+   {
+    "year": 2008,
+    "level_m": -26.641,
+    "observed_land_km2": 22204.8,
+    "modelled_land_km2": 22618.2
+   },
+   {
+    "year": 2009,
+    "level_m": -26.674,
+    "observed_land_km2": 22603.4,
+    "modelled_land_km2": 22885.1
+   },
+   {
+    "year": 2010,
+    "level_m": -26.748,
+    "observed_land_km2": 22883.9,
+    "modelled_land_km2": 23136.9
+   },
+   {
+    "year": 2011,
+    "level_m": -26.938,
+    "observed_land_km2": 23279.6,
+    "modelled_land_km2": 23469.9
+   },
+   {
+    "year": 2012,
+    "level_m": -27.008,
+    "observed_land_km2": 23413.3,
+    "modelled_land_km2": 23568.2
+   },
+   {
+    "year": 2013,
+    "level_m": -27.055,
+    "observed_land_km2": 23413.3,
+    "modelled_land_km2": 23725.7
+   },
+   {
+    "year": 2014,
+    "level_m": -27.197,
+    "observed_land_km2": 24326.4,
+    "modelled_land_km2": 24148.2
+   },
+   {
+    "year": 2015,
+    "level_m": -27.408,
+    "observed_land_km2": 24755.8,
+    "modelled_land_km2": 24614.8
+   },
+   {
+    "year": 2016,
+    "level_m": -27.435,
+    "observed_land_km2": 24354.4,
+    "modelled_land_km2": 24682.4
+   },
+   {
+    "year": 2017,
+    "level_m": -27.436,
+    "observed_land_km2": 24362.1,
+    "modelled_land_km2": 24738.5
+   },
+   {
+    "year": 2018,
+    "level_m": -27.51,
+    "observed_land_km2": 25017.0,
+    "modelled_land_km2": 25107.1
+   },
+   {
+    "year": 2019,
+    "level_m": -27.677,
+    "observed_land_km2": 25167.4,
+    "modelled_land_km2": 25227.6
+   },
+   {
+    "year": 2020,
+    "level_m": -27.68,
+    "observed_land_km2": 24994.7,
+    "modelled_land_km2": 25398.2
+   },
+   {
+    "year": 2021,
+    "level_m": -27.903,
+    "observed_land_km2": 26216.2,
+    "modelled_land_km2": 26150.9
+   },
+   {
+    "year": 2022,
+    "level_m": -28.154,
+    "observed_land_km2": 26649.5,
+    "modelled_land_km2": 26802.8
+   },
+   {
+    "year": 2023,
+    "level_m": -28.326,
+    "observed_land_km2": 27427.3,
+    "modelled_land_km2": 27497.6
+   }
+  ],
+  "observed_growth_km2": 5474.8,
+  "modelled_growth_km2": 5557.4,
+  "ratio": 1.015,
+  "note": "Сравниваются приращения площади, а не абсолютные значения: у маски и у модели разные определения «суши» вне разрешённой полосы."
+ },
+ "years_without_altimetry": {
+  "years_without_altimetry": [
+   {
+    "year": 1992,
+    "observed_land_km2": 21721.1,
+    "has_altimetry": false
+   },
+   {
+    "year": 2024,
+    "observed_land_km2": 27519.6,
+    "has_altimetry": false
+   },
+   {
+    "year": 2025,
+    "observed_land_km2": 28135.0,
+    "has_altimetry": false
+   },
+   {
+    "year": 2026,
+    "observed_land_km2": 27006.4,
+    "has_altimetry": false
+   }
+  ],
+  "excluded_from_training": true,
+  "partial_year_warning": "Композит текущего года собирается по неполному летнему сезону и даёт смещённую площадь: у маски 2026 года суша на ~1100 км² меньше, чем у 2025-го, при продолжающемся падении уровня. Такие маски пригодны для показа береговой линии, но не для расчёта площадей."
  }
 }

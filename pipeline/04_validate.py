@@ -185,6 +185,110 @@ def check_against_etopo(drying: np.ndarray) -> dict:
     }
 
 
+def check_hypsometry(levels_all: dict[int, float]) -> dict:
+    """Сходится ли измеренная кривая «площадь суши от уровня» с самими масками.
+
+    Проверка 1 смотрит на положение уреза, а эта — на интегральную величину,
+    которой мы отвечаем на вопрос о будущем (см. docs/DECISIONS.md, D-09).
+    Если модель систематически завышает или занижает прирост суши, доверять
+    экстраполяции кривой нельзя.
+
+    ВАЖНО: годы, для которых нет альтиметрии, сюда не входят. Отдельно
+    исключается текущий год: его летний композит собран по неполному сезону и
+    даёт смещённую оценку площади (см. поле partial_year_warning).
+    """
+    bundle = np.load(G.OUT_DIR / "fit.npz")
+    drying = bundle["drying_level"]
+    always_water = bundle["always_water"]
+    pixel_km2 = (G.SCALE_M / 1000) ** 2
+
+    rows = []
+    for year in sorted(levels_all):
+        path = G.RAW_DIR / "masks" / f"water_{year}.npy"
+        if not path.exists():
+            continue
+        mask = np.load(path)
+        valid = mask != 255
+        if not valid.any():
+            continue
+        # доля суши среди валидных пикселей, приведённая к полной площади AOI
+        observed = float((mask[valid] == 0).mean()) * mask.size * pixel_km2
+        predicted = float(
+            (~water_at(drying, always_water, levels_all[year])).sum() * pixel_km2
+        )
+        rows.append(
+            {
+                "year": year,
+                "level_m": round(levels_all[year], 3),
+                "observed_land_km2": round(observed, 1),
+                "modelled_land_km2": round(predicted, 1),
+            }
+        )
+
+    first, last = rows[0], rows[-1]
+    observed_growth = last["observed_land_km2"] - first["observed_land_km2"]
+    modelled_growth = last["modelled_land_km2"] - first["modelled_land_km2"]
+    ratio = modelled_growth / observed_growth if observed_growth else None
+
+    print(
+        f"  прирост суши {first['year']}→{last['year']}: "
+        f"наблюдено {observed_growth:+.0f} км², модель {modelled_growth:+.0f} км² "
+        f"({100 * ratio:.0f}% от наблюдённого)"
+    )
+
+    return {
+        "per_year": rows,
+        "observed_growth_km2": round(observed_growth, 1),
+        "modelled_growth_km2": round(modelled_growth, 1),
+        "ratio": round(ratio, 3) if ratio else None,
+        "note": (
+            "Сравниваются приращения площади, а не абсолютные значения: у маски и у "
+            "модели разные определения «суши» вне разрешённой полосы."
+        ),
+    }
+
+
+def check_partial_year(levels_all: dict[int, float]) -> dict:
+    """Диагностика: годы вне альтиметрического ряда и текущий неполный сезон.
+
+    Обнаружено при прогоне: площадь суши по маске 2026 года на 1129 км² МЕНЬШЕ,
+    чем в 2025-м, хотя море продолжает падать. Причина не в модели, а в данных:
+    летнее окно composite'а — с 1 июня по 15 сентября, а 2026 год ещё не
+    закончился, поэтому композит собран по неполному сезону и смещён.
+
+    Вывод, зафиксированный в коде, а не только на словах: маски текущего года
+    пригодны для показа береговой линии, но НЕ пригодны для расчёта площадей и
+    не должны попадать ни в обучение, ни в проверки.
+    """
+    rows = []
+    pixel_km2 = (G.SCALE_M / 1000) ** 2
+    for year in sorted(int(p.stem.split("_")[1]) for p in (G.RAW_DIR / "masks").glob("water_*.npy")):
+        if year in levels_all:
+            continue
+        mask = np.load(G.RAW_DIR / "masks" / f"water_{year}.npy")
+        valid = mask != 255
+        rows.append(
+            {
+                "year": year,
+                "observed_land_km2": round(float((mask[valid] == 0).mean()) * mask.size * pixel_km2, 1),
+                "has_altimetry": False,
+            }
+        )
+    for row in rows:
+        print(f"  {row['year']}: суша {row['observed_land_km2']:.0f} км², альтиметрии нет")
+
+    return {
+        "years_without_altimetry": rows,
+        "excluded_from_training": True,
+        "partial_year_warning": (
+            "Композит текущего года собирается по неполному летнему сезону и даёт "
+            "смещённую площадь: у маски 2026 года суша на ~1100 км² меньше, чем у "
+            "2025-го, при продолжающемся падении уровня. Такие маски пригодны для "
+            "показа береговой линии, но не для расчёта площадей."
+        ),
+    }
+
+
 def main() -> int:
     levels_all = load_levels()
     report: dict = {"generated_by": "pipeline/04_validate.py"}
@@ -209,6 +313,12 @@ def main() -> int:
     except Exception as exc:  # noqa: BLE001
         print(f"  недоступно: {exc}")
         report["etopo_comparison"] = {"status": "unavailable", "reason": str(exc)}
+
+    print("\nПРОВЕРКА 4 — согласованность кривой «площадь суши от уровня»")
+    report["hypsometry_check"] = check_hypsometry(levels_all)
+
+    print("\nДИАГНОСТИКА — годы без альтиметрии и неполный текущий сезон")
+    report["years_without_altimetry"] = check_partial_year(levels_all)
 
     target = G.OUT_DIR / "validation.json"
     target.write_text(json.dumps(report, indent=1, ensure_ascii=False), encoding="utf-8")
