@@ -1,8 +1,8 @@
 {
  "method_version": "1.0.0",
  "fingerprint": "51ae05c76079f0d92dcd576c88b4916c8d57b1ed3211c17857cc6a17268cf00d",
- "built_at_utc": "2026-08-06T10:40:32+00:00",
- "git_commit": "3cefd6a22553b9b8501dc3db9bd836af99cd0f26",
+ "built_at_utc": "2026-08-06T17:07:22+00:00",
+ "git_commit": "5e4bbd853a24854b9924c24f10e41d5736a45dfa",
  "platform": "Windows-11-10.0.26200-SP0",
  "packages": {
   "python": "3.13.5",
