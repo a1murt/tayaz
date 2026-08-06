@@ -203,7 +203,18 @@ def build_year(year: int, meta: dict, tile_px: int, limit_tiles: int | None) -> 
     items = search_scenes(bbox, year)
     print(f"{year}: сцен Tier 1 за летнее окно — {len(items)}")
     if not items:
-        return np.full((grid.height, grid.width), NO_DATA, np.uint8)
+        # Прежде возвращалась сплошная маска «нет данных», и вызывающий писал её
+        # на диск под обычным именем года. Пустой ответ каталога — успех по
+        # форме: он приходит и когда сцен действительно нет, и когда сменилось
+        # имя коллекции, изменился фильтр или каталог отвечает неполно. Отличить
+        # одно от другого по ответу нельзя, а над Каспием летних сцен Landsat
+        # Tier 1 не бывает ноль ни в один год с 1992-го (замерено: от 37 в 2003-м
+        # до 580 в 2022-м). Поэтому — отказ.
+        raise RuntimeError(
+            f"{year}: каталог STAC вернул ноль сцен Tier 1 за летнее окно. "
+            f"Проверьте имя коллекции ({COLLECTION}) и доступность {STAC_URL}; "
+            "маска НЕ записана, чтобы пустой год не попал в стек как обычный."
+        )
 
     mask = np.full((grid.height, grid.width), NO_DATA, np.uint8)
 
@@ -216,6 +227,8 @@ def build_year(year: int, meta: dict, tile_px: int, limit_tiles: int | None) -> 
         tiles = tiles[:limit_tiles]
     print(f"тайлов к обработке: {len(tiles)} по {tile_px} пикселей")
 
+    offered = 0
+    read = 0
     for index, (row, col) in enumerate(tiles, 1):
         height = min(tile_px, grid.height - row)
         width = min(tile_px, grid.width - col)
@@ -227,6 +240,8 @@ def build_year(year: int, meta: dict, tile_px: int, limit_tiles: int | None) -> 
         # Отбираем сцены, пересекающие тайл, чтобы не читать заведомо пустое.
         tile_items = _intersecting(items, grid, row, col, height, width)
         used = accumulate_tile(tile_items, transform, meta["crs"], window, water_sum, valid_count)
+        offered += len(tile_items)
+        read += used
 
         observed = valid_count > 0
         tile_mask = np.full((height, width), NO_DATA, np.uint8)
@@ -241,7 +256,27 @@ def build_year(year: int, meta: dict, tile_px: int, limit_tiles: int | None) -> 
             f"{used} сцен, валидно {share:.1f}%"
         )
 
-    return mask
+    # Сводка года — такая же, как у пути через Earth Engine (02_masks.py). Без
+    # неё неполный год неотличим от полного ни по маске, ни по числам, а два
+    # пути получения масок нельзя сопоставить: у одного учёт есть, у другого нет.
+    stats = {
+        "year": year,
+        "scenes": len(items),
+        "scenes_offered_to_tiles": offered,
+        "scenes_read": read,
+        "shape": [int(grid.height), int(grid.width)],
+        "valid_fraction": round(float((mask != NO_DATA).mean()), 4),
+        "tiles_processed": len(tiles),
+        "tiles_total": len(range(0, grid.height, tile_px)) * len(range(0, grid.width, tile_px)),
+        "source": "STAC Planetary Computer, " + COLLECTION,
+    }
+    if read < offered:
+        print(
+            f"  ВНИМАНИЕ: прочитано {read} обращений к сценам из {offered} — "
+            "часть сцен недоступна, доля воды посчитана по неполному набору"
+        )
+
+    return mask, stats
 
 
 def _intersecting(items, grid, row: int, col: int, height: int, width: int) -> list:
@@ -418,7 +453,7 @@ def main() -> int:
                 print("сравнивать не на чем: нет общих валидных пикселей")
         return 0
 
-    mask = build_year(args.year, meta, args.tile_px, args.limit_tiles)
+    mask, stats = build_year(args.year, meta, args.tile_px, args.limit_tiles)
 
     if args.compare_with:
         region = (slice(None), slice(None))
@@ -429,7 +464,19 @@ def main() -> int:
     target.parent.mkdir(parents=True, exist_ok=True)
     with target.open("wb") as handle:
         np.save(handle, mask)
+    # Сводка кладётся рядом с растром — тем же именем и в том же виде, что у
+    # пути через Earth Engine, чтобы годы двух путей читались одинаково. При
+    # --limit-tiles год заведомо неполон, и это записано в самой сводке
+    # (tiles_processed меньше tiles_total), а не подразумевается.
+    target.with_suffix(".json").write_text(
+        json.dumps(stats, ensure_ascii=False), encoding="utf-8"
+    )
     print(f"записано: {target}")
+    if stats["tiles_processed"] < stats["tiles_total"]:
+        print(
+            f"  ВНИМАНИЕ: обработано {stats['tiles_processed']} тайлов из "
+            f"{stats['tiles_total']} — это выборочная проверка, а не годовая маска"
+        )
     return 0
 
 
