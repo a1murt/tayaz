@@ -85,6 +85,21 @@ MIN_BOUNDARY_PIXELS = 12
 # Минимум лет с данными в окне, иначе тренд не строится.
 MIN_YEARS_IN_WINDOW = 6
 
+# Доля устойчиво глубокой воды, которую год вправе назвать сушей. Выше —
+# классификация в этом году отказала, и год не используется.
+#
+# ОТКУДА ПРОВЕРКА. Поверхностное отражение Landsat Collection 2 Level-2 не
+# валидировано над водой, и USGS об этом предупреждает. Над глубокой прозрачной
+# водой атмосферная коррекция иногда даёт SWIR, почти равный зелёному
+# (измерено в Среднем Каспии 2024 года: 0,0150 против 0,0151), и тогда MNDWI
+# около нуля, а порог по нулю перестаёт различать воду и сушу. На мутном
+# мелководье севера этого не бывает: там зелёный канал высокий.
+#
+# Измерено по ряду: 1992-2012 дают 0,0-0,6%, 2013-2023 от 0,4 до 3,4%, а
+# 2024 — 13,5%, 2025 — 9,2%, 2026 — 19,4%. Порог 6% разделяет эти группы с
+# двукратным запасом в обе стороны.
+MAX_DEEP_WATER_AS_LAND = 0.06
+
 # Доля сегмента, на которой опорный год допустимо достраивать. Опорная линия
 # задаёт начало отсчёта для всей величины: если её положение выведено, а не
 # наблюдено, на четверти площади и более, число опирается на догадку.
@@ -156,6 +171,48 @@ def waterline(water: np.ndarray) -> np.ndarray:
     return water & ~eroded
 
 
+def deep_water_reliability(years: list[int]) -> dict[int, float]:
+    """Доля устойчиво глубокой воды, которую каждый год назвал сушей.
+
+    Устойчиво глубокой считается вода, наблюдавшаяся водой не менее чем в 90%
+    лет с данными. Такой пиксель не осушается ни при каком уровне: если год
+    называет его сушей, это отказ классификации, а не измерение.
+
+    Проверка нужна именно на расширенной области. Прежняя охватывала мутное
+    мелководье севера, где зелёный канал высокий и MNDWI устойчив; глубокая
+    прозрачная вода юга — тот случай, где поверхностное отражение Landsat не
+    валидировано и коррекция иногда отказывает.
+    """
+    total = None
+    water = None
+    for year in years:
+        raw = load_mask(year)
+        if raw is None:
+            continue
+        valid = (raw != 255).astype(np.uint16)
+        wet = (raw == 1).astype(np.uint16)
+        total = valid if total is None else total + valid
+        water = wet if water is None else water + wet
+
+    if total is None:
+        return {}
+    with np.errstate(invalid="ignore", divide="ignore"):
+        share = np.where(total > 0, water / np.maximum(total, 1), 0.0)
+    deep = share >= 0.90
+    if not deep.any():
+        return {}
+
+    out = {}
+    for year in years:
+        raw = load_mask(year)
+        if raw is None:
+            continue
+        sub = raw[deep]
+        seen = sub != 255
+        out[year] = float((sub[seen] == 0).mean()) if seen.any() else 1.0
+    return out
+
+
 def load_mask(year: int) -> np.ndarray | None:
     path = MASK_DIR / f"water_{year}.npy"
     if not path.exists():
@@ -213,10 +270,24 @@ def main() -> int:
         reference_water, sampling=G.SCALE_M
     )
 
+    reliability = deep_water_reliability(sorted(levels) + [
+        y for y in sorted(int(p.stem.split("_")[1]) for p in MASK_DIR.glob("water_*.npy"))
+        if y not in levels
+    ])
+    unreliable = {y for y, v in reliability.items() if v > MAX_DEEP_WATER_AS_LAND}
+    if unreliable:
+        print(
+            "годы с отказом классификации над глубокой водой (исключены): "
+            + ", ".join(f"{y} ({100 * reliability[y]:.1f}%)" for y in sorted(unreliable))
+        )
+
     years, boundaries = [], {}
     for year in window_years:
         raw = load_mask(year)
         if raw is None:
+            continue
+        if year in unreliable:
+            print(f"  {year}: пропущен, классификация над глубокой водой отказала")
             continue
         valid_share = float((raw != 255).mean())
         if valid_share < args.min_valid:
@@ -388,7 +459,7 @@ def main() -> int:
         int(path.stem.split("_")[1]) for path in MASK_DIR.glob("water_*.npy")
     )
     complete = [y for y in mask_years if y < date.today().year]
-    targets = sorted(y for y in complete if y >= years[0])
+    targets = sorted(y for y in complete if y >= years[0] and y not in unreliable)
 
     retreat_stats = []
     for target in targets:
@@ -455,6 +526,18 @@ def main() -> int:
         "shift_median_m": round(float(np.median(shifts)), 1) if shifts.size else None,
         "shift_p90_m": round(float(np.percentile(shifts, 90)), 1) if shifts.size else None,
         "shift_max_m": round(float(shifts.max()), 1) if shifts.size else None,
+        "deep_water_reliability": {
+            "max_deep_water_as_land": MAX_DEEP_WATER_AS_LAND,
+            "per_year": {str(y): round(v, 4) for y, v in sorted(reliability.items())},
+            "excluded_years": sorted(unreliable),
+            "note": (
+                "Доля устойчиво глубокой воды, которую год назвал сушей. Поверхностное "
+                "отражение Landsat Collection 2 Level-2 не валидировано над водой, и над "
+                "глубокой прозрачной водой атмосферная коррекция иногда даёт SWIR, почти "
+                "равный зелёному; тогда MNDWI около нуля и порог перестаёт различать воду "
+                "и сушу. Годы выше порога из измерения исключены."
+            ),
+        },
         "retreat_since_reference": {
             "per_target_year": retreat_stats,
             "p90_km_range": (
