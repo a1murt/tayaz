@@ -127,8 +127,16 @@ def test_release_gate_rejects_a_worse_artefact_set(tmp_path) -> None:
     if not (ROOT / "data" / "baseline.json").exists():
         pytest.skip("эталон не зафиксирован")
 
-    for name in ("validation.json", "shift_summary.json", "fit_meta.json", "manifest.json",
-                 "fit.npz", "shift.geojson", "isohypse.geojson", "isohypse_summary.json"):
+    # Состав набора берётся из самого затвора, а не переписывается здесь. Список
+    # уже разошёлся однажды: в затвор добавился слой объектов, и тест стал падать
+    # на неполноте вместо проверяемого им ухудшения метрики.
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location("release_gate", ROOT / "scripts" / "release.py")
+    gate = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(gate)
+
+    for name in gate.RELEASE_FILES:
         if (source / name).exists():
             shutil.copy2(source / name, tmp_path / name)
 
