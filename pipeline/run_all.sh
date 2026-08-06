@@ -9,7 +9,7 @@ set -euo pipefail
 
 cd "$(dirname "$0")/.."
 
-AOI_NAME="${TAYAZ_AOI_NAME:-v2}"
+AOI_NAME="${TAYAZ_AOI_NAME:-v3}"
 MASK_DIR="data/raw/masks_${AOI_NAME}"
 EXPECTED="${EXPECTED_MASKS:-35}"
 DEADLINE=$(( $(date +%s) + 5400 ))  # ждём не дольше полутора часов

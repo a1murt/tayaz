@@ -67,11 +67,7 @@ from country import attribute as attribute_country  # noqa: E402
 from geo import grid_from_meta  # noqa: E402
 from provenance import METHOD_VERSION  # noqa: E402
 
-MASK_DIR = (
-    Path(os.environ["TAYAZ_MASK_DIR"])
-    if os.getenv("TAYAZ_MASK_DIR")
-    else G.RAW_DIR / f"masks_{os.getenv('TAYAZ_AOI_NAME', 'v2')}"
-)
+MASK_DIR = G.MASK_DIR
 
 # Связные пятна воды и суши мельче этого числа пикселей считаются шумом
 # классификации и убираются перед измерением. При 120 м это участок 0,43 км²:
