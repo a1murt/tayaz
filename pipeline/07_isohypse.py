@@ -51,6 +51,7 @@ from __future__ import annotations
 import argparse
 import json
 import math
+import os
 import sys
 from pathlib import Path
 
@@ -62,7 +63,9 @@ from geo import grid_from_meta  # noqa: E402
 from provenance import METHOD_VERSION, file_digest  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
-OUT_DIR = ROOT / "data" / "out"
+# См. пояснение в gee_common: каталог вывода переключается переменной окружения,
+# чтобы пересчёт шёл мимо рабочих артефактов.
+OUT_DIR = Path(os.getenv("TAYAZ_OUT_DIR") or (ROOT / "data" / "out"))
 
 # Отметки закона и точная привязка каждой к норме. Редакция намеренно не
 # проставлена: в открытых материалах, на которых собран продукт, действующая

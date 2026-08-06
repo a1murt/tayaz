@@ -10,6 +10,7 @@
 from __future__ import annotations
 
 import json
+import os
 import sys
 from dataclasses import dataclass
 from pathlib import Path
@@ -21,7 +22,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "pipeline"))
 from geo import grid_from_meta  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
-OUT_DIR = ROOT / "data" / "out"
+# Тот же переключатель, что у пайплайна: приложение можно поднять на набранном
+# в сторону наборе, не трогая рабочий.
+OUT_DIR = Path(os.getenv("TAYAZ_OUT_DIR") or (ROOT / "data" / "out"))
 
 # Минимальная площадь связной области суши, чтобы считать её островом, км².
 # Всё мельче — шум классификации и отдельные банки.
