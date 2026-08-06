@@ -227,3 +227,37 @@ def test_meta_states_the_limits_first_and_says_no_depth(client: TestClient) -> N
     assert "абсолютных вертикальных измерений" in disclaimer
     assert body["scale_note"], "нет оговорки о масштабе"
     assert "1:100 000" in body["scale_note"]
+
+
+def test_a_year_without_observations_stops_the_fit() -> None:
+    """Год из сплошных «нет данных» обязан останавливать подгонку, а не худеть в ней.
+
+    ПОЧЕМУ ЭТО ТЕСТ. Отказ получения маски выглядит как год, в котором нигде
+    ничего не видно: файл на месте, форма верна, стек собирается. Оценщик не
+    засчитает по такому году ни одного наблюдения, подгонка пройдёт, а паспорт
+    назовёт год обучающим — поддержка оценки уменьшится молча. Это тот же
+    случай, что пустой ответ зеркала Overpass: успех по форме без содержания.
+
+    Порог отделяет отказ от бедных данных, а не хорошие годы от плохих: самый
+    тонкий реальный год (2003, 37 сцен) даёт 71,8% наблюдённой площади.
+    """
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location("fit_stage", ROOT / "pipeline" / "03_fit.py")
+    fit_stage = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(fit_stage)
+
+    good = np.zeros((4, 4), np.uint8)
+    empty = np.full((4, 4), 255, np.uint8)
+
+    coverage = fit_stage.audit_year_coverage(np.stack([good, good]), [2001, 2002])
+    assert coverage == {"2001": 1.0, "2002": 1.0}
+
+    with pytest.raises(SystemExit) as failure:
+        fit_stage.audit_year_coverage(np.stack([good, empty]), [2001, 2002])
+    assert "2002" in str(failure.value), "в сообщении обязан быть назван виновный год"
+
+    # Тонкий, но настоящий год проходит: 2003-й с его 71,8% не должен блокировать выпуск.
+    thin = np.full((4, 4), 255, np.uint8)
+    thin[:3] = 0  # наблюдено 75% площади
+    fit_stage.audit_year_coverage(np.stack([good, thin]), [2001, 2003])

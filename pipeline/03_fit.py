@@ -91,6 +91,47 @@ def load_stack(years: list[int]) -> np.ndarray:
     return np.stack(arrays)
 
 
+# Доля наблюдённой площади, ниже которой год считается не «редким», а
+# несостоявшимся. Порог намеренно грубый: он отделяет отказ экспорта от бедных
+# данных, а не выбирает, какие годы хороши. Самый тонкий реальный год — 2003 —
+# даёт 71,8%, то есть до порога ему далеко.
+MIN_YEAR_COVERAGE = 0.10
+
+
+def audit_year_coverage(stack: np.ndarray, years: list[int]) -> dict[str, float]:
+    """Сколько площади наблюдено в каждом обучающем году.
+
+    ЗАЧЕМ. Маска без единого наблюдения — сплошной 255 — загружается и
+    складывается в стек как любая другая, а оценщик просто не засчитает по ней
+    ни одного наблюдения. Отказ экспорта выглядел бы как год, в котором «нигде
+    ничего не видно»: подгонка прошла бы, паспорт назвал бы год обучающим,
+    поддержка оценки молча уменьшилась бы. Это тот же случай, что пустой ответ
+    зеркала Overpass, — успех по форме при отсутствии содержания.
+
+    Годы, различающиеся втрое по числу сцен, паспорт перечисляет одинаково,
+    поэтому доля наблюдённой площади по каждому году кладётся в паспорт: без
+    неё 2003-й (37 сцен, четверть летнего окна отсутствует) неотличим от
+    2022-го (580 сцен).
+    """
+    coverage = {year: float((stack[index] != NODATA).mean()) for index, year in enumerate(years)}
+
+    empty = {year: share for year, share in coverage.items() if share < MIN_YEAR_COVERAGE}
+    if empty:
+        listed = ", ".join(f"{year} — {100 * share:.1f}%" for year, share in sorted(empty.items()))
+        raise SystemExit(
+            f"год без наблюдений в обучении: {listed}. Порог {100 * MIN_YEAR_COVERAGE:.0f}%.\n"
+            "Это отказ получения маски, а не редкие данные: перекачайте год "
+            "(02_masks.py --years ГГГГ --force) или исключите его из ряда уровней."
+        )
+
+    thinnest = sorted(coverage.items(), key=lambda pair: pair[1])[:3]
+    print(
+        "  наблюдено площади, самые тонкие годы: "
+        + ", ".join(f"{year} {100 * share:.1f}%" for year, share in thinnest)
+    )
+    return {str(year): round(share, 4) for year, share in coverage.items()}
+
+
 def restrict_to_the_sea(result: dict, years: list[int], levels_all: dict[int, float]) -> int:
     """Снимает отметку с пикселей, не связанных с морем. Возвращает их число.
 
@@ -170,6 +211,7 @@ def main() -> int:
     started = time.time()
     stack = load_stack(years)
     print(f"стек загружен: {stack.shape}, {stack.nbytes / 1e6:.0f} МБ")
+    coverage = audit_year_coverage(stack, years)
 
     levels = np.array([levels_all[y] for y in years])
     result = fit_drying_level(stack, levels)
@@ -203,6 +245,9 @@ def main() -> int:
         {
             "training_years": years,
             "training_levels": [round(float(levels_all[y]), 3) for y in years],
+            # Доля наблюдённой площади по каждому обучающему году: без неё год с
+            # 37 сценами и год с 580 перечислены в паспорте одинаково.
+            "training_year_valid_fraction": coverage,
             "holdout_years": sorted(args.holdout),
             "level_min": float(levels.min()),
             "level_max": float(levels.max()),
