@@ -94,6 +94,64 @@ def load_stack(years: list[int]) -> np.ndarray:
     return np.stack(arrays)
 
 
+def restrict_to_the_sea(result: dict, years: list[int], levels_all: dict[int, float]) -> int:
+    """Снимает отметку с пикселей, не связанных с морем. Возвращает их число.
+
+    ЗАЧЕМ. Посылка метода — «пиксель осушается, когда падает уровень МОРЯ».
+    Для замкнутого сора или озера она неверна: его наполнение определяется
+    осадками и стоком, а связи с Каспием у него нет. Отметка осушения в шкале
+    уровня моря для такого пикселя не значит ничего, но выглядит точно так же,
+    как настоящая.
+
+    На прежней области это почти не проявлялось: она охватывала узкую полосу
+    побережья. На области, покрывающей всё побережье, измерено, что **54,7%**
+    разрешённых пикселей оторваны от моря — то есть больше половины
+    «восстановленной поверхности» составили бы солончаки, поданные как
+    обнажившееся дно.
+
+    КРИТЕРИЙ. Берётся маска года с наивысшим уровнем — при нём море занимало
+    наибольшую площадь, — и в ней ищется связная область воды, содержащая море.
+    Пиксель принадлежит осушенной полосе Каспия, если лежал внутри неё. Всё
+    остальное снимается с учёта, а не помечается флагом: величина, лишённая
+    смысла, не должна доезжать до потребителя даже с оговоркой.
+    """
+    from scipy import ndimage
+
+    reference_year = max(years, key=lambda y: levels_all[y])
+    path = MASK_DIR / f"water_{reference_year}.npy"
+    if not path.exists():
+        print(f"  маски опорного года {reference_year} нет — связность не проверена")
+        return 0
+
+    water = np.load(path) == 1
+    labels, count = ndimage.label(water)
+    if count == 0:
+        return 0
+
+    # Море — крупнейшая связная область воды в год наивысшего уровня.
+    sizes = np.bincount(labels.ravel())
+    sizes[0] = 0
+    sea_label = int(sizes.argmax())
+    sea = labels == sea_label
+
+    # Полоса осушения примыкает к морю снаружи, поэтому область слегка
+    # расширяется: пиксель, обнажившийся у самой кромки, соседствует с морем,
+    # но в маску опорного года мог не попасть из-за шумоподавления.
+    sea = ndimage.binary_dilation(sea, np.ones((3, 3), bool), iterations=2)
+
+    resolved = np.isfinite(result["drying_level"])
+    detached = resolved & ~sea
+    result["drying_level"][detached] = np.nan
+    result["uncertainty"][detached] = np.nan
+
+    print(
+        f"  связность с морем (по маске {reference_year} года): снято "
+        f"{int(detached.sum()):,} пикселей = {detached.sum() * (G.SCALE_M/1000)**2:,.0f} км², "
+        f"это {100 * detached.sum() / max(resolved.sum(), 1):.1f}% разрешённых"
+    )
+    return int(detached.sum())
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument(
@@ -119,6 +177,8 @@ def main() -> int:
     levels = np.array([levels_all[y] for y in years])
     result = fit_drying_level(stack, levels)
     print(f"подгонка заняла {time.time() - started:.1f} с")
+
+    detached = restrict_to_the_sea(result, years, levels_all)
 
     G.OUT_DIR.mkdir(parents=True, exist_ok=True)
     suffix = args.suffix
@@ -156,6 +216,10 @@ def main() -> int:
             "always_dry_fraction": round(float(result["always_dry"].mean()), 4),
             "unreliable_fraction": round(float(result["unreliable"].mean()), 4),
             "median_uncertainty_m": round(float(np.nanmedian(result["uncertainty"])), 3),
+            # Пиксели, снятые с учёта как не связанные с морем. Число хранится:
+            # без него нельзя отличить область, где сушь измерена, от области,
+            # где она отброшена.
+            "detached_from_sea_pixels": detached,
             # Уровень доверия интервала отметки объявлен явно. У прежнего
             # правила «минимум плюс одна ошибка» уровня не было вовсе, а ширина
             # полосы не зависела от качества подгонки.

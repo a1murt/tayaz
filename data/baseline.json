@@ -1,11 +1,17 @@
 {
- "recorded_at_utc": "2026-08-05T21:25:58+00:00",
- "source": "data\\out",
+ "recorded_at_utc": "2026-08-06T10:50:58+00:00",
+ "source": "data\\staging",
+ "aoi_wgs84": {
+  "lon_min": 48.6,
+  "lat_min": 41.2,
+  "lon_max": 54.2,
+  "lat_max": 47.2
+ },
  "metrics": {
-  "holdout.mean_displacement_m": 168.5,
-  "jrc_cross_check.mean_agreement": 0.9296,
-  "hypsometry_check.ratio": 1.06,
-  "segments_significant": 187
+  "holdout.mean_displacement_m": 136.4,
+  "jrc_cross_check.mean_agreement": 0.9143,
+  "hypsometry_check.ratio": 1.001,
+  "segments_significant": 523
  },
  "note": "Эталон качества выпуска. Новый набор артефактов не продвигается в рабочий каталог, если хотя бы одна метрика вышла за допуск (scripts/release.py, GATES)."
 }

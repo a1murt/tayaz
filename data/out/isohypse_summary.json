@@ -2,7 +2,7 @@
  "method_version": "1.0.0",
  "artifact": {
   "name": "fit.npz",
-  "sha256": "10093a975ce3124cd98bf320be3d8f4445d75be5a4f7aab17f04fbdde7763ef9"
+  "sha256": "5b8ff830c8da1e4b7062d34884d80b51e7e908c30e00baada05fc06e47062abb"
  },
  "datum": {
   "shift_m": -0.51,
@@ -19,10 +19,10 @@
   "cell_km": 0.96,
   "cell_px": 8,
   "aoi_wgs84": {
-   "lon_min": 49.8,
-   "lat_min": 43.4,
-   "lon_max": 54.0,
-   "lat_max": 46.6
+   "lon_min": 48.6,
+   "lat_min": 41.2,
+   "lon_max": 54.2,
+   "lat_max": 47.2
   },
   "crs": "EPSG:32639",
   "binding": "через проекцию (pipeline/geo.py), не интерполяцией по градусам"
@@ -32,7 +32,7 @@
   "smooth_window_m": 600.0,
   "min_slope": 1e-05,
   "max_halfwidth_m": 2000.0,
-  "median_over_valid": 0.000281,
+  "median_over_valid": 0.000247,
   "note": "Уклон — модуль градиента отметки осушения, сглаженный скользящим окном. Порог полуширины взят равным ширине водоохранной зоны Каспийского моря (2000 м): коридор шире зоны, которую он должен помочь отложить, ответом не является."
  },
  "marks": [
@@ -83,35 +83,35 @@
    },
    "in_model_range": true,
    "out_of_range_by_m": null,
-   "features": 11374,
-   "band_pixels": 561245,
-   "band_pixels_drawn": 210489,
-   "contour_length_km": 6552.5,
-   "resolvable_length_km": 3880.9,
-   "resolvable_share": 0.592,
-   "contour_pixels": 71986,
-   "contour_pixels_slope_unknown": 877,
-   "halfwidth_median_m": 1342.7,
-   "halfwidth_p90_m": 3652.3,
+   "features": 40078,
+   "band_pixels": 2517965,
+   "band_pixels_drawn": 707042,
+   "contour_length_km": 48851.6,
+   "resolvable_length_km": 12987.7,
+   "resolvable_share": 0.266,
+   "contour_pixels": 510563,
+   "contour_pixels_slope_unknown": 3519,
+   "halfwidth_median_m": 2253.4,
+   "halfwidth_p90_m": 4775.0,
    "halfwidth_percentiles_m": {
-    "10": 37.7,
-    "25": 594.9,
-    "50": 1342.7,
-    "75": 2301.9,
-    "90": 3652.3
+    "10": 538.9,
+    "25": 1440.9,
+    "50": 2253.4,
+    "75": 3308.4,
+    "90": 4775.0
    },
    "datum_exact_counterfactual": {
-    "halfwidth_median_m": 546.5,
-    "resolvable_share": 0.825,
-    "resolvable_length_km": 5408.2,
-    "datum_share_of_corridor": 0.593,
+    "halfwidth_median_m": 1153.4,
+    "resolvable_share": 0.644,
+    "resolvable_length_km": 31436.6,
+    "datum_share_of_corridor": 0.488,
     "note": "Тот же слой при точно известном смещении датума (интервал датума обнулён). Разность двух коридоров — цена незнания высотной системы: она показывает, что даёт больше, геодезическая привязка или уточнение модели. Величина СЧИТАЕТСЯ, а не берётся из отдельного запуска."
    },
    "cross_check": {
-    "band_area_km2": 8081.9,
-    "width_from_area_m": 1233.4,
-    "width_from_slope_m": 2685.4,
-    "ratio": 2.18,
+    "band_area_km2": 36258.7,
+    "width_from_area_m": 742.2,
+    "width_from_slope_m": 4506.8,
+    "ratio": 6.07,
     "note": "Ширина полосы, полученная из площади и длины контура, и ширина, полученная из уклона, — независимые оценки одной величины. Обе смещены, и направление смещения известно: длина контура считается числом переходов между пикселями и для ломаной линии завышена (для прямой под 45 градусов — в корень из двух раз), отчего оценка по площади занижается; уклон снят со сглаженного поля отметок и потому занижен, отчего коридор расширяется. В слой выведена бОльшая из оценок — коридор скорее шире действительного, чем уже."
    },
    "note": "Полоса построена для указанного смещения датума. Участки, где уклон дна ниже порога и коридор не ограничен, помечены неразрешимыми и в геометрию не выведены."
@@ -132,35 +132,35 @@
    },
    "in_model_range": true,
    "out_of_range_by_m": null,
-   "features": 11506,
-   "band_pixels": 546366,
-   "band_pixels_drawn": 238041,
-   "contour_length_km": 7019.9,
-   "resolvable_length_km": 4456.9,
-   "resolvable_share": 0.635,
-   "contour_pixels": 76958,
-   "contour_pixels_slope_unknown": 1094,
-   "halfwidth_median_m": 1207.2,
-   "halfwidth_p90_m": 3912.0,
+   "features": 26813,
+   "band_pixels": 1176302,
+   "band_pixels_drawn": 467066,
+   "contour_length_km": 11512.9,
+   "resolvable_length_km": 8377.0,
+   "resolvable_share": 0.728,
+   "contour_pixels": 125325,
+   "contour_pixels_slope_unknown": 1623,
+   "halfwidth_median_m": 1002.8,
+   "halfwidth_p90_m": 3036.3,
    "halfwidth_percentiles_m": {
-    "10": 39.5,
-    "25": 615.6,
-    "50": 1207.2,
-    "75": 2255.9,
-    "90": 3912.0
+    "10": 30.3,
+    "25": 492.2,
+    "50": 1002.8,
+    "75": 1792.8,
+    "90": 3036.3
    },
    "datum_exact_counterfactual": {
-    "halfwidth_median_m": 326.0,
-    "resolvable_share": 0.907,
-    "resolvable_length_km": 6369.5,
-    "datum_share_of_corridor": 0.73,
+    "halfwidth_median_m": 265.0,
+    "resolvable_share": 0.938,
+    "resolvable_length_km": 10801.1,
+    "datum_share_of_corridor": 0.736,
     "note": "Тот же слой при точно известном смещении датума (интервал датума обнулён). Разность двух коридоров — цена незнания высотной системы: она показывает, что даёт больше, геодезическая привязка или уточнение модели. Величина СЧИТАЕТСЯ, а не берётся из отдельного запуска."
    },
    "cross_check": {
-    "band_area_km2": 7867.7,
-    "width_from_area_m": 1120.8,
-    "width_from_slope_m": 2414.5,
-    "ratio": 2.15,
+    "band_area_km2": 16938.7,
+    "width_from_area_m": 1471.3,
+    "width_from_slope_m": 2005.7,
+    "ratio": 1.36,
     "note": "Ширина полосы, полученная из площади и длины контура, и ширина, полученная из уклона, — независимые оценки одной величины. Обе смещены, и направление смещения известно: длина контура считается числом переходов между пикселями и для ломаной линии завышена (для прямой под 45 градусов — в корень из двух раз), отчего оценка по площади занижается; уклон снят со сглаженного поля отметок и потому занижен, отчего коридор расширяется. В слой выведена бОльшая из оценок — коридор скорее шире действительного, чем уже."
    },
    "note": "Полоса построена для указанного смещения датума. Участки, где уклон дна ниже порога и коридор не ограничен, помечены неразрешимыми и в геометрию не выведены."

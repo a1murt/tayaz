@@ -1,14 +1,14 @@
 {
  "aoi_wgs84": {
-  "lon_min": 49.8,
-  "lat_min": 43.4,
-  "lon_max": 54.0,
-  "lat_max": 46.6
+  "lon_min": 48.6,
+  "lat_min": 41.2,
+  "lon_max": 54.2,
+  "lat_max": 47.2
  },
  "crs": "EPSG:32639",
  "scale_m": 120,
- "width": 2836,
- "height": 3000,
+ "width": 3914,
+ "height": 5596,
  "training_years": [
   1993,
   1994,
@@ -77,12 +77,13 @@
  "level_min": -28.015,
  "level_max": -25.94,
  "pixel_area_km2": 0.0144,
- "resolved_pixels": 906097,
- "resolved_fraction": 0.1065,
- "always_water_fraction": 0.429,
- "always_dry_fraction": 0.4579,
- "unreliable_fraction": 0.0086,
- "median_uncertainty_m": 0.21,
+ "resolved_pixels": 2999017,
+ "resolved_fraction": 0.1369,
+ "always_water_fraction": 0.4339,
+ "always_dry_fraction": 0.3849,
+ "unreliable_fraction": 0.0056,
+ "median_uncertainty_m": 0.296,
+ "detached_from_sea_pixels": 874134,
  "uncertainty_confidence": 0.95,
  "uncertainty_method": "профиль числа несогласованных лет; добавка к минимуму выведена из вероятности разорения случайного блуждания и зависит от доли ошибок у самого пикселя. Полоса строится по наблюдённым уровням, поэтому включает дискретность ряда и не может обратиться в ноль. Предполагаются независимые ошибки; в действительности они коррелированы, поэтому фактическое покрытие ниже объявленного.",
  "source": {
@@ -90,6 +91,6 @@
   "levels": "DAHITI satellite altimetry, Schwatke et al. 2015"
  },
  "method_version": "1.0.0",
- "fingerprint": "39e8b2556d2858344e810b792425a70607c7a8c7c8d01b96d75d90bbbe534399",
- "built_at_utc": "2026-08-05T20:22:25+00:00"
+ "fingerprint": "51ae05c76079f0d92dcd576c88b4916c8d57b1ed3211c17857cc6a17268cf00d",
+ "built_at_utc": "2026-08-06T10:40:32+00:00"
 }

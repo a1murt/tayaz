@@ -171,12 +171,45 @@ def check_against_etopo(drying: np.ndarray) -> dict:
     spearman = float(np.corrcoef(ours_rank, theirs_rank)[0, 1])
     offset = float(np.median(ours - theirs))
 
+    # Отдельно — сравнение там, где ETOPO ВООБЩЕ ЧТО-ТО ЗНАЕТ о мелководье.
+    # Его разрешение около 1,8 км, и вдоль узкого южного шельфа ячейка
+    # усредняет глубокое море: измерено, что в добавленной части области её
+    # медиана равна -162 м там, где наша полоса лежит на -27. Сравнение нашей
+    # отметки с такой ячейкой не проверяет ничего, а в общем числе это
+    # растворяется. Поэтому рядом считается ограниченная версия — по пикселям,
+    # где ETOPO сам сообщает о мелководье.
+    shallow = mask & (depth > -60) & (depth < 20)
+    restricted = None
+    if shallow.sum() >= 1000:
+        so, st = drying[shallow].astype(np.float64), depth[shallow]
+        restricted = {
+            "points": int(shallow.sum()),
+            "share_of_all": round(float(shallow.sum() / mask.sum()), 4),
+            "pearson": round(float(np.corrcoef(so, st)[0, 1]), 4),
+            "spearman": round(
+                float(np.corrcoef(np.argsort(np.argsort(so)), np.argsort(np.argsort(st)))[0, 1]), 4
+            ),
+            "median_offset_m": round(float(np.median(so - st)), 3),
+            "note": (
+                "Только пиксели, где ETOPO сообщает отметку между -60 и +20 м, то есть "
+                "где его ячейка описывает мелководье, а не усреднённую глубину. "
+                "Сравнение с ячейкой, показывающей -162 м там, где наша полоса лежит "
+                "на -27, не проверяет ничего."
+            ),
+        }
+        print(
+            f"  из них там, где ETOPO знает о мелководье: {shallow.sum():,} "
+            f"({100 * shallow.sum() / mask.sum():.0f}%), Спирмен "
+            f"{restricted['spearman']:.3f}, смещение {restricted['median_offset_m']:+.2f} м"
+        )
+
     print(
         f"  точек сравнения: {mask.sum():,}; Пирсон {pearson:.3f}; "
         f"Спирмен {spearman:.3f}; медианное смещение {offset:+.2f} м"
     )
     return {
         "status": "ok",
+        "shallow_only": restricted,
         "source": "NOAA/NGDC/ETOPO1 bedrock (включает промеры Caspian Environment Programme)",
         "points": int(mask.sum()),
         "pearson": round(pearson, 4),

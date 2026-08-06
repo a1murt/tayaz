@@ -102,6 +102,14 @@ GATES = (
 )
 
 
+def read_aoi(directory: Path):
+    """Область интереса набора. Нужна, чтобы не сравнивать несравнимое."""
+    path = directory / "fit_meta.json"
+    if not path.exists():
+        return None
+    return json.loads(path.read_text(encoding="utf-8")).get("aoi_wgs84")
+
+
 def read_metrics(directory: Path) -> dict:
     values = {}
     for gate in GATES:
@@ -236,11 +244,13 @@ def main() -> int:
 
     if args.set_baseline:
         metrics = read_metrics(args.set_baseline)
+        aoi = read_aoi(args.set_baseline)
         BASELINE.write_text(
             json.dumps(
                 {
                     "recorded_at_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
                     "source": str(args.set_baseline),
+                    "aoi_wgs84": aoi,
                     "metrics": metrics,
                     "note": (
                         "Эталон качества выпуска. Новый набор артефактов не продвигается "
@@ -274,7 +284,27 @@ def main() -> int:
         print(f"эталона нет ({BASELINE}); зафиксируйте его: --set-baseline {args.check}")
         return 1
 
-    baseline = json.loads(BASELINE.read_text(encoding="utf-8"))["metrics"]
+    document = json.loads(BASELINE.read_text(encoding="utf-8"))
+    baseline = document["metrics"]
+
+    # СМЕНА ОБЛАСТИ ДЕЛАЕТ ЧАСТЬ МЕТРИК НЕСОПОСТАВИМОЙ, и молчать об этом
+    # опаснее, чем отказать. Число значимых участков растёт вместе с длиной
+    # побережья: при переходе с прежней области на полную оно выросло со 192 до
+    # 523 — не потому, что модель стала лучше, а потому, что берега стало
+    # втрое больше. Затвор, сравнивший бы эти числа, отрапортовал бы успех,
+    # которого не проверял.
+    if document.get("aoi_wgs84") and read_aoi(args.check) != document["aoi_wgs84"]:
+        print("ОБЛАСТЬ ИНТЕРЕСА ИЗМЕНИЛАСЬ с момента снятия эталона.")
+        print(f"  эталон: {document['aoi_wgs84']}")
+        print(f"  набор:  {read_aoi(args.check)}")
+        print(
+            "Часть метрик через смену области несопоставима: число участков "
+            "зависит от длины побережья, а не только от качества модели."
+        )
+        print("Сверьте набор вручную и снимите новый эталон явно:")
+        print(f"  python scripts/release.py --set-baseline {args.check}")
+        return 1
+
     current = read_metrics(args.check)
     passed, verdicts = evaluate(current, baseline)
 

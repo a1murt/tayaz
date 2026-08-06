@@ -13,36 +13,36 @@
    {
     "year": 1998,
     "level_m": -26.258,
-    "pixel_agreement": 0.9885,
-    "mean_shoreline_displacement_m": 106.2
+    "pixel_agreement": 0.9919,
+    "mean_shoreline_displacement_m": 69.7
    },
    {
     "year": 2006,
     "level_m": -26.355,
-    "pixel_agreement": 0.9849,
-    "mean_shoreline_displacement_m": 139.5
+    "pixel_agreement": 0.9905,
+    "mean_shoreline_displacement_m": 77.0
    },
    {
     "year": 2012,
     "level_m": -26.838,
-    "pixel_agreement": 0.9869,
-    "mean_shoreline_displacement_m": 109.5
+    "pixel_agreement": 0.9914,
+    "mean_shoreline_displacement_m": 54.3
    },
    {
     "year": 2017,
     "level_m": -27.261,
-    "pixel_agreement": 0.9787,
-    "mean_shoreline_displacement_m": 169.4
+    "pixel_agreement": 0.9235,
+    "mean_shoreline_displacement_m": 175.5
    },
    {
     "year": 2021,
     "level_m": -27.719,
-    "pixel_agreement": 0.9793,
-    "mean_shoreline_displacement_m": 318.0
+    "pixel_agreement": 0.9383,
+    "mean_shoreline_displacement_m": 305.6
    }
   ],
-  "mean_agreement": 0.9837,
-  "mean_displacement_m": 168.5,
+  "mean_agreement": 0.9671,
+  "mean_displacement_m": 136.4,
   "pixel_size_m": 120
  },
  "jrc_cross_check": {
@@ -50,34 +50,42 @@
   "per_year": [
    {
     "year": 2000,
-    "comparable_fraction": 0.5667,
-    "agreement": 0.961
+    "comparable_fraction": 0.5913,
+    "agreement": 0.9669
    },
    {
     "year": 2010,
-    "comparable_fraction": 0.5682,
-    "agreement": 0.9512
+    "comparable_fraction": 0.5943,
+    "agreement": 0.9614
    },
    {
     "year": 2015,
-    "comparable_fraction": 0.5814,
-    "agreement": 0.9196
+    "comparable_fraction": 0.6303,
+    "agreement": 0.8555
    },
    {
     "year": 2021,
-    "comparable_fraction": 0.5822,
-    "agreement": 0.8868
+    "comparable_fraction": 0.6354,
+    "agreement": 0.8734
    }
   ],
-  "mean_agreement": 0.9296
+  "mean_agreement": 0.9143
  },
  "etopo_comparison": {
   "status": "ok",
+  "shallow_only": {
+   "points": 1075079,
+   "share_of_all": 0.3585,
+   "pearson": 0.4112,
+   "spearman": 0.4018,
+   "median_offset_m": 1.046,
+   "note": "Только пиксели, где ETOPO сообщает отметку между -60 и +20 м, то есть где его ячейка описывает мелководье, а не усреднённую глубину. Сравнение с ячейкой, показывающей -162 м там, где наша полоса лежит на -27, не проверяет ничего."
+  },
   "source": "NOAA/NGDC/ETOPO1 bedrock (включает промеры Caspian Environment Programme)",
-  "points": 906097,
-  "pearson": 0.4721,
-  "spearman": 0.5992,
-  "median_offset_m": 1.148,
+  "points": 2999017,
+  "pearson": 0.2288,
+  "spearman": 0.4399,
+  "median_offset_m": 67.677,
   "note": "Датумы ETOPO1 и DAHITI различаются, поэтому значим не сдвиг, а согласованность структуры. Разрешение ETOPO1 около 1,8 км против 120 м у TAYAZ."
  },
  "hypsometry_check": {
@@ -85,215 +93,215 @@
    {
     "year": 1993,
     "level_m": -26.238,
-    "observed_land_km2": 41601.2,
-    "modelled_land_km2": 41486.2
+    "observed_land_km2": 87269.3,
+    "modelled_land_km2": 88270.7
    },
    {
     "year": 1994,
     "level_m": -26.029,
-    "observed_land_km2": 40742.3,
-    "modelled_land_km2": 40720.0
+    "observed_land_km2": 86540.2,
+    "modelled_land_km2": 87650.5
    },
    {
     "year": 1995,
     "level_m": -25.94,
-    "observed_land_km2": 41040.4,
-    "modelled_land_km2": 40582.7
+    "observed_land_km2": 87061.4,
+    "modelled_land_km2": 87468.2
    },
    {
     "year": 1996,
     "level_m": -26.187,
-    "observed_land_km2": 41068.6,
-    "modelled_land_km2": 41329.7
+    "observed_land_km2": 86497.5,
+    "modelled_land_km2": 88112.5
    },
    {
     "year": 1997,
     "level_m": -26.285,
-    "observed_land_km2": 41499.8,
-    "modelled_land_km2": 41814.1
+    "observed_land_km2": 86859.6,
+    "modelled_land_km2": 88655.4
    },
    {
     "year": 1998,
     "level_m": -26.258,
-    "observed_land_km2": 41351.0,
-    "modelled_land_km2": 41639.5
+    "observed_land_km2": 86874.6,
+    "modelled_land_km2": 88449.6
    },
    {
     "year": 1999,
     "level_m": -26.268,
-    "observed_land_km2": 41374.1,
-    "modelled_land_km2": 41728.7
+    "observed_land_km2": 87320.2,
+    "modelled_land_km2": 88571.8
    },
    {
     "year": 2000,
     "level_m": -26.351,
-    "observed_land_km2": 41241.4,
-    "modelled_land_km2": 41892.7
+    "observed_land_km2": 86988.3,
+    "modelled_land_km2": 88767.9
    },
    {
     "year": 2001,
     "level_m": -26.469,
-    "observed_land_km2": 41784.6,
-    "modelled_land_km2": 42137.7
+    "observed_land_km2": 87843.3,
+    "modelled_land_km2": 89082.0
    },
    {
     "year": 2002,
     "level_m": -26.436,
-    "observed_land_km2": 42132.4,
-    "modelled_land_km2": 42117.4
+    "observed_land_km2": 88091.3,
+    "modelled_land_km2": 89060.3
    },
    {
     "year": 2003,
     "level_m": -26.381,
-    "observed_land_km2": 41870.2,
-    "modelled_land_km2": 42068.6
+    "observed_land_km2": 88212.4,
+    "modelled_land_km2": 88995.0
    },
    {
     "year": 2004,
     "level_m": -26.283,
-    "observed_land_km2": 41687.3,
-    "modelled_land_km2": 41766.2
+    "observed_land_km2": 88112.2,
+    "modelled_land_km2": 88615.8
    },
    {
     "year": 2005,
     "level_m": -26.182,
-    "observed_land_km2": 41420.2,
-    "modelled_land_km2": 41284.7
+    "observed_land_km2": 87298.6,
+    "modelled_land_km2": 88097.6
    },
    {
     "year": 2006,
     "level_m": -26.355,
-    "observed_land_km2": 42105.3,
-    "modelled_land_km2": 42039.8
+    "observed_land_km2": 88190.6,
+    "modelled_land_km2": 88932.5
    },
    {
     "year": 2007,
     "level_m": -26.338,
-    "observed_land_km2": 41643.4,
-    "modelled_land_km2": 41861.8
+    "observed_land_km2": 87400.2,
+    "modelled_land_km2": 88724.4
    },
    {
     "year": 2008,
     "level_m": -26.474,
-    "observed_land_km2": 41688.5,
-    "modelled_land_km2": 42242.8
+    "observed_land_km2": 87651.7,
+    "modelled_land_km2": 89224.5
    },
    {
     "year": 2009,
     "level_m": -26.578,
-    "observed_land_km2": 42081.6,
-    "modelled_land_km2": 42502.2
+    "observed_land_km2": 88207.2,
+    "modelled_land_km2": 89550.5
    },
    {
     "year": 2010,
     "level_m": -26.558,
-    "observed_land_km2": 42262.5,
-    "modelled_land_km2": 42419.4
+    "observed_land_km2": 88584.3,
+    "modelled_land_km2": 89455.1
    },
    {
     "year": 2011,
     "level_m": -26.84,
-    "observed_land_km2": 42583.3,
-    "modelled_land_km2": 42903.0
+    "observed_land_km2": 89114.6,
+    "modelled_land_km2": 90184.4
    },
    {
     "year": 2012,
     "level_m": -26.838,
-    "observed_land_km2": 42790.4,
-    "modelled_land_km2": 42852.7
+    "observed_land_km2": 89480.3,
+    "modelled_land_km2": 90106.7
    },
    {
     "year": 2013,
     "level_m": -26.864,
-    "observed_land_km2": 42959.6,
-    "modelled_land_km2": 43097.5
+    "observed_land_km2": 96758.0,
+    "modelled_land_km2": 90890.2
    },
    {
     "year": 2014,
     "level_m": -27.043,
-    "observed_land_km2": 44284.9,
-    "modelled_land_km2": 43444.9
+    "observed_land_km2": 99070.9,
+    "modelled_land_km2": 91995.8
    },
    {
     "year": 2015,
     "level_m": -27.285,
-    "observed_land_km2": 44452.3,
-    "modelled_land_km2": 44076.4
+    "observed_land_km2": 99958.9,
+    "modelled_land_km2": 95132.3
    },
    {
     "year": 2016,
     "level_m": -27.209,
-    "observed_land_km2": 43541.7,
-    "modelled_land_km2": 43739.8
+    "observed_land_km2": 99257.2,
+    "modelled_land_km2": 93141.5
    },
    {
     "year": 2017,
     "level_m": -27.261,
-    "observed_land_km2": 43752.9,
-    "modelled_land_km2": 43805.9
+    "observed_land_km2": 101530.2,
+    "modelled_land_km2": 94053.5
    },
    {
     "year": 2018,
     "level_m": -27.361,
-    "observed_land_km2": 44274.6,
-    "modelled_land_km2": 44328.3
+    "observed_land_km2": 101920.5,
+    "modelled_land_km2": 96544.1
    },
    {
     "year": 2019,
     "level_m": -27.573,
-    "observed_land_km2": 44288.3,
-    "modelled_land_km2": 44573.1
+    "observed_land_km2": 96225.1,
+    "modelled_land_km2": 97896.3
    },
    {
     "year": 2020,
     "level_m": -27.466,
-    "observed_land_km2": 44480.5,
-    "modelled_land_km2": 44482.0
+    "observed_land_km2": 102855.5,
+    "modelled_land_km2": 97230.7
    },
    {
     "year": 2021,
     "level_m": -27.719,
-    "observed_land_km2": 45331.7,
-    "modelled_land_km2": 45219.8
+    "observed_land_km2": 100323.8,
+    "modelled_land_km2": 101128.1
    },
    {
     "year": 2022,
     "level_m": -28.015,
-    "observed_land_km2": 47068.1,
-    "modelled_land_km2": 47281.6
+    "observed_land_km2": 114530.5,
+    "modelled_land_km2": 115566.6
    }
   ],
-  "observed_growth_km2": 5466.9,
-  "modelled_growth_km2": 5795.4,
-  "ratio": 1.06,
-  "common_valid_fraction": 0.6719,
+  "observed_growth_km2": 27261.2,
+  "modelled_growth_km2": 27295.9,
+  "ratio": 1.001,
+  "common_valid_fraction": 0.6248,
   "note": "Сравниваются приращения площади, а не абсолютные значения: у маски и у модели разные определения «суши» вне разрешённой полосы. Учитываются только пиксели, валидные во все годы окна."
  },
  "years_without_altimetry": {
   "years_without_altimetry": [
    {
     "year": 1992,
-    "observed_land_km2": 59514.2,
+    "observed_land_km2": 134921.6,
     "has_altimetry": false
    },
    {
     "year": 2023,
-    "observed_land_km2": 67751.1,
+    "observed_land_km2": 146904.2,
     "has_altimetry": false
    },
    {
     "year": 2024,
-    "observed_land_km2": 73534.8,
+    "observed_land_km2": 208286.9,
     "has_altimetry": false
    },
    {
     "year": 2025,
-    "observed_land_km2": 72254.9,
+    "observed_land_km2": 200050.9,
     "has_altimetry": false
    },
    {
     "year": 2026,
-    "observed_land_km2": 70736.9,
+    "observed_land_km2": 210755.6,
     "has_altimetry": false
    }
   ],
