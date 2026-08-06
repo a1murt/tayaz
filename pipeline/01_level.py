@@ -50,6 +50,10 @@ SOURCE_URL = (
 # меньше, чем за год, поэтому порог соответственно ниже.
 MIN_OBS_PER_YEAR = 7
 
+# Ниже этого числа пригодных лет разбор считается неисправностью источника, а не
+# коротким рядом. См. проверку в main() — она стоит ДО перезаписи выходного файла.
+MIN_USABLE_YEARS = 20
+
 RAW_CSV = G.RAW_DIR / "caspian_level_dahiti.csv"
 OUT_CSV = G.ROOT / "data" / "level_annual.csv"
 
@@ -102,6 +106,27 @@ def main() -> int:
         annual[year].append(level)
         if _in_summer_window(month, day):
             by_year[year].append(level)
+
+    # ПРОВЕРКА ДО ЗАПИСИ, А НЕ ПОСЛЕ. Ряд уровня — вход всей модели: по нему
+    # каждой маске присваивается отметка. Усечённый или подменённый источник
+    # читается без ошибки, даёт пустой разбор, и прежняя редакция успевала
+    # ЗАТЕРЕТЬ рабочий level_annual.csv заголовком без строк, а падала только
+    # ниже, на min() по пустому словарю. Порог отделяет неисправность источника
+    # от бедных данных: ряд DAHITI покрывает 1992-2023, подгонка обучается на
+    # тридцати годах, поэтому меньше двадцати пригодных лет — это отказ выдачи,
+    # а не короткий ряд.
+    usable = sorted(year for year, values in by_year.items() if len(values) >= MIN_OBS_PER_YEAR)
+    if len(usable) < MIN_USABLE_YEARS:
+        raise SystemExit(
+            f"источник дал {len(rows)} измерений и {len(usable)} пригодных лет "
+            f"(порог {MIN_USABLE_YEARS}). Файл {OUT_CSV.name} НЕ перезаписан.\n"
+            f"Проверьте {RAW_CSV}: возможно, локальная копия усечена — удалите её "
+            "и запустите шаг снова, чтобы скачать ряд заново."
+        )
+    print(
+        f"источник: {len(rows)} измерений, пригодных лет {len(usable)} "
+        f"({usable[0]}..{usable[-1]})"
+    )
 
     OUT_CSV.parent.mkdir(parents=True, exist_ok=True)
     with OUT_CSV.open("w", encoding="utf-8", newline="") as handle:
