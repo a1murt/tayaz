@@ -30,10 +30,28 @@ import gee_common as G  # noqa: E402
 
 # Основной инстанс Overpass регулярно отдаёт 504 на площадных запросах,
 # поэтому идём по списку зеркал и разбиваем выборку на короткие запросы.
+#
+# ТОЛЬКО ИНСТАНСЫ С ПОЛНЫМ ПОКРЫТИЕМ МИРА. Региональные добавлять нельзя, и это
+# не предосторожность, а замер: `overpass.osm.ch` отвечает за 0,4 с кодом 200 и
+# ПУСТЫМ списком на наш прямоугольник, тогда как полные отдают 421-425
+# населённых пунктов. Пустой ответ регионального зеркала неотличим от «объектов
+# там нет» — он самый быстрый в списке и вытеснил бы верные.
+#
+# Порядок — по замеру 7 августа 2026 на запросе населённых пунктов по всей
+# области (перемеряйте, а не гадайте: доступность зеркал меняется):
+#   overpass.openstreetmap.fr   1,9 с   421
+#   maps.mail.ru               18,3 с   421
+#   overpass.private.coffee    58,1 с   425
+#   overpass.kumi.systems      таймаут 60 с
+#   overpass-api.de            504
+# Из списка удалён `overpass.osm.jp`: сертификат просрочен (SEC_E_CERT_EXPIRED),
+# отказ на стороне сервера и не устраняется с нашей стороны.
 OVERPASS_MIRRORS = (
+    "https://overpass.openstreetmap.fr/api/interpreter",
+    "https://maps.mail.ru/osm/tools/overpass/api/interpreter",
     "https://overpass.kumi.systems/api/interpreter",
     "https://overpass-api.de/api/interpreter",
-    "https://overpass.osm.jp/api/interpreter",
+    "https://overpass.private.coffee/api/interpreter",
 )
 
 LON_MIN, LAT_MIN, LON_MAX, LAT_MAX = G.AOI_BOUNDS
@@ -79,14 +97,24 @@ def classify(tags: dict) -> str | None:
 def fetch_one(query: str, label: str) -> list[dict] | None:
     """Один тематический запрос, по очереди на каждом зеркале.
 
-    Возвращает `None`, если НИ ОДНО зеркало не ответило, и пустой список, если
-    зеркало ответило, но объектов нет. Различать обязательно: это разные вещи,
-    а выглядят одинаково. При замере зеркала отказали по теме «населённые
-    пункты», и слой записался с 16 объектами вместо 418 — область в паспорте
-    была верной, поэтому затвор выпуска ничего бы не заметил.
+    Возвращает `None`, если ни одно зеркало не дало пригодного ответа. При
+    замере зеркала отказали по теме «населённые пункты», и слой записался с 16
+    объектами вместо 418 — область в паспорте была верной, поэтому затвор
+    выпуска ничего бы не заметил.
+
+    ПУСТОЙ ОТВЕТ НЕ ПРИНИМАЕТСЯ ЗА ОТВЕТ. Зеркало с неполным покрытием отдаёт на
+    чужую область код 200 и ноль объектов — замерено на `overpass.osm.ch`: 0,4 с
+    и пусто там, где полные инстансы дают 421 объект. Отличить такой ответ от
+    «объектов действительно нет» по самому ответу невозможно, поэтому пустой
+    результат считается неудачей и опрашивается следующее зеркало.
+
+    Цена этого решения названа прямо: на области, где темы честно пусты, прогон
+    откажется писать слой. Для казахстанского побережья все четыре темы
+    непусты (12/425/10/98 при замере), а неверный слой хуже отсутствующего.
     """
     data = urllib.parse.urlencode({"data": query}).encode()
     for mirror in OVERPASS_MIRRORS:
+        host = urllib.parse.urlparse(mirror).netloc
         request = urllib.request.Request(
             mirror, data=data, headers={"User-Agent": "TAYAZ/0.1 (Caspian Hackathon 2026)"}
         )
@@ -94,12 +122,15 @@ def fetch_one(query: str, label: str) -> list[dict] | None:
             with urllib.request.urlopen(request, timeout=150) as response:
                 payload = json.loads(response.read().decode("utf-8"))
             elements = payload.get("elements", [])
-            print(f"  {label}: {len(elements)} элементов ({urllib.parse.urlparse(mirror).netloc})")
+            if not elements:
+                print(f"  {label}: {host} — пусто, вероятно нет покрытия; следующее зеркало")
+                continue
+            print(f"  {label}: {len(elements)} элементов ({host})")
             return elements
         except Exception as exc:  # noqa: BLE001 — Overpass отвечает по-разному
-            print(f"  {label}: {urllib.parse.urlparse(mirror).netloc} — {exc}")
+            print(f"  {label}: {host} — {exc}")
             time.sleep(3)
-    print(f"  {label}: ни одно зеркало не ответило")
+    print(f"  {label}: ни одно зеркало не дало пригодного ответа")
     return None
 
 
