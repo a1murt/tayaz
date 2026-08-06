@@ -30,7 +30,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from PIL import Image
 
-from .model import Tayaz
+from .model import OUT_DIR, Tayaz
 
 ROOT = Path(__file__).resolve().parents[2]
 STATIC_DIR = ROOT / "frontend" / "static"
@@ -466,7 +466,7 @@ def shift() -> dict:
     обязан видеть, на какой доле побережья измерение состоялось, а фильтрация
     «оставим только красивое» здесь была бы подлогом.
     """
-    path = ROOT / "data" / "out" / "shift.geojson"
+    path = OUT_DIR / "shift.geojson"
     if not path.exists():
         raise HTTPException(
             status_code=404,
@@ -483,7 +483,7 @@ def isohypse() -> dict:
     смещение между шкалой альтиметрии и Балтийской системой оценено с интервалом
     около полуметра. Линия без коридора здесь была бы вымыслом.
     """
-    path = ROOT / "data" / "out" / "isohypse.geojson"
+    path = OUT_DIR / "isohypse.geojson"
     if not path.exists():
         raise HTTPException(
             status_code=404,
@@ -494,7 +494,10 @@ def isohypse() -> dict:
 
 @app.get("/api/assets")
 def assets() -> dict:
-    path = ROOT / "data" / "assets.geojson"
+    # Слой лежит в каталоге артефактов вместе с моделью: он привязан к области
+    # интереса, и раздельное хранение уже привело к тому, что после расширения
+    # области приложение отдавало объекты прежнего прямоугольника.
+    path = OUT_DIR / "assets.geojson"
     if not path.exists():
         return {"type": "FeatureCollection", "features": []}
     return json.loads(path.read_text(encoding="utf-8"))
@@ -502,7 +505,7 @@ def assets() -> dict:
 
 @app.get("/api/validation")
 def validation() -> dict:
-    path = ROOT / "data" / "out" / "validation.json"
+    path = OUT_DIR / "validation.json"
     if not path.exists():
         raise HTTPException(status_code=404, detail="проверка ещё не проводилась: см. 04_validate.py")
     return json.loads(path.read_text(encoding="utf-8"))

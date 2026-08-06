@@ -14,7 +14,7 @@ flowchart LR
     JRC[JRC GSW] --> VAL
     ETO[ETOPO1] --> VAL
     VAL --> VJ[(validation.json)]
-    OSM[OpenStreetMap] --> AS[05_assets.py] --> AG[(assets.geojson)]
+    OSM[OpenStreetMap] --> AS[05_assets.py] --> AG[(data/out/assets.geojson)]
   end
 
   subgraph run["ВЫПОЛНЕНИЕ (runtime, офлайн)"]

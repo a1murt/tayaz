@@ -105,3 +105,34 @@ def test_dockerignore_excludes_intermediate_masks() -> None:
     assert re.search(r"^\s*data/raw/?\s*$", text, re.MULTILINE), (
         "маски data/raw не исключены — они попадут в образ через COPY data"
     )
+
+
+def test_reference_layer_belongs_to_the_released_model() -> None:
+    """Справочный слой объектов обязан быть от той же области, что и модель.
+
+    ПОЧЕМУ ЭТОТ ТЕСТ ЕСТЬ. Слой лежал отдельно от артефактов, в `data/`, и
+    пересчёт его не касался: он пережил два расширения области подряд и
+    отдавался по API от ПЕРВОЙ — 12 населённых пунктов на прямоугольник
+    50,4–53,2 в.д. вместо 418 объектов на 48,6–54,2. Ни одна проверка этого не
+    видела, потому что слой ничего не измеряет, а только показывает; на карте
+    редкие точки выглядят как отсутствие поселений, а не как отсутствие данных.
+    """
+    import json
+
+    out = ROOT / "data" / "out"
+    assets = out / "assets.geojson"
+    meta = out / "fit_meta.json"
+    if not assets.exists() or not meta.exists():
+        pytest.skip("нет артефактов")
+
+    layer = json.loads(assets.read_text(encoding="utf-8"))
+    model = json.loads(meta.read_text(encoding="utf-8"))["aoi_wgs84"]
+    expected = [model["lon_min"], model["lat_min"], model["lon_max"], model["lat_max"]]
+
+    assert list(layer.get("aoi", [])) == expected, (
+        f"слой объектов собран на области {layer.get('aoi')}, а модель на {expected}"
+    )
+    kinds = {feature["properties"]["kind"] for feature in layer["features"]}
+    assert kinds >= {"island", "settlement", "lighthouse", "pier"}, (
+        f"в слое не все темы: {sorted(kinds)} — запрос к Overpass прошёл частично"
+    )

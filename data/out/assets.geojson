@@ -1,0 +1,7119 @@
+{
+ "type": "FeatureCollection",
+ "attribution": "© OpenStreetMap contributors, ODbL",
+ "generated_from": "Overpass API",
+ "aoi": [
+  48.6,
+  41.2,
+  54.2,
+  47.2
+ ],
+ "features": [
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     49.045998,
+     46.398578
+    ]
+   },
+   "properties": {
+    "osm_id": "node/2934203117",
+    "name": "Три Брата",
+    "kind": "island",
+    "kind_label": "остров",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     51.717425,
+     46.987251
+    ]
+   },
+   "properties": {
+    "osm_id": "way/1107747092",
+    "name": "остров Кенес",
+    "kind": "island",
+    "kind_label": "остров",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     51.793752,
+     47.007106
+    ]
+   },
+   "properties": {
+    "osm_id": "way/764455648",
+    "name": "остров Курилкин",
+    "kind": "island",
+    "kind_label": "остров",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     49.16226,
+     46.345475
+    ]
+   },
+   "properties": {
+    "osm_id": "node/2934203118",
+    "name": "остров Песчаный",
+    "kind": "island",
+    "kind_label": "остров",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     50.26008,
+     44.541896
+    ]
+   },
+   "properties": {
+    "osm_id": "node/13449895857",
+    "name": "Bautino Front 181.3",
+    "kind": "lighthouse",
+    "kind_label": "маяк",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     50.260026,
+     44.540186
+    ]
+   },
+   "properties": {
+    "osm_id": "node/13449880652",
+    "name": "Bautino Rear 181.3",
+    "kind": "lighthouse",
+    "kind_label": "маяк",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     50.05489,
+     45.031733
+    ]
+   },
+   "properties": {
+    "osm_id": "node/13449565664",
+    "name": "Kulalinskiy N",
+    "kind": "lighthouse",
+    "kind_label": "маяк",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     50.180515,
+     44.833286
+    ]
+   },
+   "properties": {
+    "osm_id": "node/13449573832",
+    "name": "Kulalinskiy S",
+    "kind": "lighthouse",
+    "kind_label": "маяк",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     51.284813,
+     43.19012
+    ]
+   },
+   "properties": {
+    "osm_id": "node/13450219807",
+    "name": "Peschanyy",
+    "kind": "lighthouse",
+    "kind_label": "маяк",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     51.164658,
+     43.62919
+    ]
+   },
+   "properties": {
+    "osm_id": "node/4173295682",
+    "name": "RC Melovoy",
+    "kind": "lighthouse",
+    "kind_label": "маяк",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     51.218731,
+     43.604784
+    ]
+   },
+   "properties": {
+    "osm_id": "node/13450201231",
+    "name": "Rear Dir Front Port Aktau",
+    "kind": "lighthouse",
+    "kind_label": "маяк",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     50.306075,
+     44.604198
+    ]
+   },
+   "properties": {
+    "osm_id": "node/7884329061",
+    "name": "ТЮБ-КАРАГАНСКИЙ ВЕРХНИЙ.ЗАДНИЙ",
+    "kind": "lighthouse",
+    "kind_label": "маяк",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     52.578919,
+     42.742525
+    ]
+   },
+   "properties": {
+    "osm_id": "node/5177838309",
+    "name": "маяк Кендирлинский",
+    "kind": "lighthouse",
+    "kind_label": "маяк",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     51.124451,
+     43.672007
+    ]
+   },
+   "properties": {
+    "osm_id": "way/186528796",
+    "name": "Самал",
+    "kind": "pier",
+    "kind_label": "причал",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     51.123184,
+     43.673436
+    ]
+   },
+   "properties": {
+    "osm_id": "way/186528798",
+    "name": "Самал",
+    "kind": "pier",
+    "kind_label": "причал",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     50.264939,
+     44.543972
+    ]
+   },
+   "properties": {
+    "osm_id": "way/278058014",
+    "name": "пирс Сага-Аташ",
+    "kind": "pier",
+    "kind_label": "причал",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.80348,
+     41.431816
+    ]
+   },
+   "properties": {
+    "osm_id": "node/7726569355",
+    "name": "29-cu qəsəbə Xaçmaz",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.730506,
+     41.381844
+    ]
+   },
+   "properties": {
+    "osm_id": "node/1882482702",
+    "name": "Alıcqışlaq",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.682188,
+     41.380074
+    ]
+   },
+   "properties": {
+    "osm_id": "node/2795937461",
+    "name": "Amsarqışlaq",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.766071,
+     41.438901
+    ]
+   },
+   "properties": {
+    "osm_id": "node/1882485352",
+    "name": "Armudpadar",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.703325,
+     41.400765
+    ]
+   },
+   "properties": {
+    "osm_id": "node/2794474590",
+    "name": "Arzu",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.719672,
+     41.719228
+    ]
+   },
+   "properties": {
+    "osm_id": "node/1882498590",
+    "name": "Aslanoba",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.705531,
+     41.271615
+    ]
+   },
+   "properties": {
+    "osm_id": "node/2798038535",
+    "name": "Aspərəsti",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.856094,
+     41.296471
+    ]
+   },
+   "properties": {
+    "osm_id": "node/2785377415",
+    "name": "Aygünlü",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.875271,
+     41.333673
+    ]
+   },
+   "properties": {
+    "osm_id": "node/2791004209",
+    "name": "Ağalığ",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.718409,
+     41.495969
+    ]
+   },
+   "properties": {
+    "osm_id": "node/1882145218",
+    "name": "Ağarəhimoba",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.673139,
+     41.600505
+    ]
+   },
+   "properties": {
+    "osm_id": "node/1882146992",
+    "name": "Ağaverdioba",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.727603,
+     41.400504
+    ]
+   },
+   "properties": {
+    "osm_id": "node/1882147878",
+    "name": "Ağayazı Buduq",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.681506,
+     41.518342
+    ]
+   },
+   "properties": {
+    "osm_id": "node/1882146658",
+    "name": "Ağaşirinoba",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.761871,
+     41.538369
+    ]
+   },
+   "properties": {
+    "osm_id": "node/1882150738",
+    "name": "Ağtala",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.919702,
+     41.480989
+    ]
+   },
+   "properties": {
+    "osm_id": "node/1882148904",
+    "name": "Ağçay",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.602355,
+     41.600031
+    ]
+   },
+   "properties": {
+    "osm_id": "node/2794324439",
+    "name": "Aşağı Ləgər",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.785999,
+     41.380444
+    ]
+   },
+   "properties": {
+    "osm_id": "node/1882495914",
+    "name": "Aşağı Zeyid",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.732106,
+     41.720207
+    ]
+   },
+   "properties": {
+    "osm_id": "node/1882497916",
+    "name": "Aşağıoba (Seyidli) kəndi",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.860128,
+     41.516357
+    ]
+   },
+   "properties": {
+    "osm_id": "node/1882499839",
+    "name": "Babalı",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.646561,
+     41.593248
+    ]
+   },
+   "properties": {
+    "osm_id": "node/2095678119",
+    "name": "Balaqusarqışlaq",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.689406,
+     41.403012
+    ]
+   },
+   "properties": {
+    "osm_id": "node/2794474593",
+    "name": "Barlı",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.709077,
+     41.423981
+    ]
+   },
+   "properties": {
+    "osm_id": "node/1882500865",
+    "name": "Bayoba",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.648092,
+     41.379845
+    ]
+   },
+   "properties": {
+    "osm_id": "node/2786181855",
+    "name": "Bağbanlı",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.877215,
+     41.325545
+    ]
+   },
+   "properties": {
+    "osm_id": "node/2785384511",
+    "name": "Beynəlmiləl",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.901439,
+     41.315524
+    ]
+   },
+   "properties": {
+    "osm_id": "node/2791004215",
+    "name": "Borbor",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.742199,
+     41.60397
+    ]
+   },
+   "properties": {
+    "osm_id": "node/1882501882",
+    "name": "Bostançı",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.795963,
+     41.358681
+    ]
+   },
+   "properties": {
+    "osm_id": "node/2785987011",
+    "name": "Bərğov",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.821574,
+     41.430418
+    ]
+   },
+   "properties": {
+    "osm_id": "node/2788879844",
+    "name": "Bəyqışlaq",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.808347,
+     41.416546
+    ]
+   },
+   "properties": {
+    "osm_id": "node/1882502999",
+    "name": "Canaxır",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.876852,
+     41.457235
+    ]
+   },
+   "properties": {
+    "osm_id": "node/1882511997",
+    "name": "Ciğatay",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.622242,
+     41.440546
+    ]
+   },
+   "properties": {
+    "osm_id": "node/2795812793",
+    "name": "Davidoba",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.85315,
+     41.212851
+    ]
+   },
+   "properties": {
+    "osm_id": "node/2797990123",
+    "name": "Dağ Bilici",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.841022,
+     41.335371
+    ]
+   },
+   "properties": {
+    "osm_id": "node/2790912987",
+    "name": "Daşlıyataq",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.627458,
+     41.606434
+    ]
+   },
+   "properties": {
+    "osm_id": "node/1882527785",
+    "name": "Digahoba",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.669423,
+     41.43815
+    ]
+   },
+   "properties": {
+    "osm_id": "node/7687534950",
+    "name": "Dinarquluqışlaq",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.765149,
+     41.575032
+    ]
+   },
+   "properties": {
+    "osm_id": "node/1882521418",
+    "name": "Dədəli",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.937529,
+     41.237378
+    ]
+   },
+   "properties": {
+    "osm_id": "node/7262755877",
+    "name": "Dəvəçi",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.625224,
+     41.639416
+    ]
+   },
+   "properties": {
+    "osm_id": "node/1882907832",
+    "name": "Fərzəlioba",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.70104,
+     41.519981
+    ]
+   },
+   "properties": {
+    "osm_id": "node/1882155537",
+    "name": "Gödəkli",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.856441,
+     41.464976
+    ]
+   },
+   "properties": {
+    "osm_id": "node/1882915710",
+    "name": "Gülalan",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.817742,
+     41.319701
+    ]
+   },
+   "properties": {
+    "osm_id": "node/2790912991",
+    "name": "Günəşli",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.671177,
+     41.783934
+    ]
+   },
+   "properties": {
+    "osm_id": "node/2794177550",
+    "name": "Günəşli",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.783784,
+     41.296369
+    ]
+   },
+   "properties": {
+    "osm_id": "node/7285169400",
+    "name": "Gədik",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.798522,
+     41.303462
+    ]
+   },
+   "properties": {
+    "osm_id": "node/2798073621",
+    "name": "Gədikqışlaq",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.626773,
+     41.480597
+    ]
+   },
+   "properties": {
+    "osm_id": "node/2795812794",
+    "name": "Gənclər",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.854591,
+     41.51007
+    ]
+   },
+   "properties": {
+    "osm_id": "node/1882912286",
+    "name": "Gəncəli",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.608373,
+     41.243498
+    ]
+   },
+   "properties": {
+    "osm_id": "node/2790257106",
+    "name": "Hacıağalar",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.643214,
+     41.452298
+    ]
+   },
+   "properties": {
+    "osm_id": "node/2795812795",
+    "name": "Hacıhüseynli",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.751155,
+     41.480626
+    ]
+   },
+   "properties": {
+    "osm_id": "node/2794464600",
+    "name": "Hacıisaoba",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.905041,
+     41.440421
+    ]
+   },
+   "properties": {
+    "osm_id": "node/1882920006",
+    "name": "Hacılar",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.631649,
+     41.577632
+    ]
+   },
+   "properties": {
+    "osm_id": "node/2429576833",
+    "name": "Hacıməmmədoba",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.655546,
+     41.427358
+    ]
+   },
+   "properties": {
+    "osm_id": "node/2795912907",
+    "name": "Hacıqaib",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     49.069057,
+     41.337329
+    ]
+   },
+   "properties": {
+    "osm_id": "node/2794526813",
+    "name": "Hacıqaraqaşlı",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.830219,
+     41.529273
+    ]
+   },
+   "properties": {
+    "osm_id": "node/1882926312",
+    "name": "Hacıqazma",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.833523,
+     41.479739
+    ]
+   },
+   "properties": {
+    "osm_id": "node/1882928466",
+    "name": "Hacıqurbanoba",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.770517,
+     41.601132
+    ]
+   },
+   "properties": {
+    "osm_id": "node/1882917827",
+    "name": "Hacıəbdürəhimoba",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.812103,
+     41.533415
+    ]
+   },
+   "properties": {
+    "osm_id": "node/1882918319",
+    "name": "Hacıəhmədoba",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.698854,
+     41.407809
+    ]
+   },
+   "properties": {
+    "osm_id": "node/1882918844",
+    "name": "Hacıəlibəy",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.809978,
+     41.403135
+    ]
+   },
+   "properties": {
+    "osm_id": "node/2095649974",
+    "name": "Hülövlü",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.682663,
+     41.581508
+    ]
+   },
+   "properties": {
+    "osm_id": "node/2095640706",
+    "name": "Həsənqal",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.921263,
+     41.417813
+    ]
+   },
+   "properties": {
+    "osm_id": "node/2095657210",
+    "name": "Keymərəz",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.758339,
+     41.206216
+    ]
+   },
+   "properties": {
+    "osm_id": "node/2798033504",
+    "name": "Kilvar",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.804721,
+     41.607906
+    ]
+   },
+   "properties": {
+    "osm_id": "node/2095662106",
+    "name": "Kiçik Baraxum",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.792562,
+     41.478559
+    ]
+   },
+   "properties": {
+    "osm_id": "node/2095662831",
+    "name": "Köhnə Xaçmaz",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.688283,
+     41.432826
+    ]
+   },
+   "properties": {
+    "osm_id": "node/2794474597",
+    "name": "Küpçalqışlaq",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.70455,
+     41.328568
+    ]
+   },
+   "properties": {
+    "osm_id": "node/2790398758",
+    "name": "Küçeyi",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.735772,
+     41.247017
+    ]
+   },
+   "properties": {
+    "osm_id": "node/2798038536",
+    "name": "Kələnov",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.84593,
+     41.417315
+    ]
+   },
+   "properties": {
+    "osm_id": "node/2429577858",
+    "name": "Laman",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.843272,
+     41.242536
+    ]
+   },
+   "properties": {
+    "osm_id": "node/2797382609",
+    "name": "Leyti",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.992096,
+     41.264651
+    ]
+   },
+   "properties": {
+    "osm_id": "node/2791004221",
+    "name": "Liman",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.861144,
+     41.22828
+    ]
+   },
+   "properties": {
+    "osm_id": "node/2797990124",
+    "name": "Ləcədi",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.624711,
+     41.694263
+    ]
+   },
+   "properties": {
+    "osm_id": "node/2429580161",
+    "name": "Ləcət",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.750253,
+     41.26486
+    ]
+   },
+   "properties": {
+    "osm_id": "node/2798038537",
+    "name": "Mahmudqışlaq",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.688555,
+     41.537964
+    ]
+   },
+   "properties": {
+    "osm_id": "node/1882910584",
+    "name": "Manafoba",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.614558,
+     41.657538
+    ]
+   },
+   "properties": {
+    "osm_id": "node/2794315232",
+    "name": "Maqsudkənd",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.747079,
+     41.469162
+    ]
+   },
+   "properties": {
+    "osm_id": "node/2794464601",
+    "name": "Maşıoba",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.814313,
+     41.419535
+    ]
+   },
+   "properties": {
+    "osm_id": "node/2897004530",
+    "name": "Mehrəliqışlaq",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.929243,
+     41.328463
+    ]
+   },
+   "properties": {
+    "osm_id": "node/2791004242",
+    "name": "Meytablı",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.722769,
+     41.733321
+    ]
+   },
+   "properties": {
+    "osm_id": "node/2793142394",
+    "name": "Meşəli",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.729042,
+     41.476325
+    ]
+   },
+   "properties": {
+    "osm_id": "node/2794464602",
+    "name": "Mirzəməmmədqışlaq",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.659132,
+     41.417132
+    ]
+   },
+   "properties": {
+    "osm_id": "node/2795912908",
+    "name": "Mirzəqasım",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.708181,
+     41.366252
+    ]
+   },
+   "properties": {
+    "osm_id": "node/2795955491",
+    "name": "Mirzəqışlaq",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.713784,
+     41.446857
+    ]
+   },
+   "properties": {
+    "osm_id": "node/2794464604",
+    "name": "Mollabürhanlı",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.94099,
+     41.247077
+    ]
+   },
+   "properties": {
+    "osm_id": "node/2785339982",
+    "name": "Mollakamallı",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.928157,
+     41.228948
+    ]
+   },
+   "properties": {
+    "osm_id": "node/6731637400",
+    "name": "Mollakazımlı",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.832232,
+     41.211349
+    ]
+   },
+   "properties": {
+    "osm_id": "node/2797994211",
+    "name": "Mumlu",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.778813,
+     41.665081
+    ]
+   },
+   "properties": {
+    "osm_id": "node/2794260892",
+    "name": "Müqtədir",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.820819,
+     41.440368
+    ]
+   },
+   "properties": {
+    "osm_id": "node/3268755127",
+    "name": "Mürsəliqışlaq",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.759385,
+     41.51001
+    ]
+   },
+   "properties": {
+    "osm_id": "node/2794368051",
+    "name": "Mürşüdoba",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.759261,
+     41.49787
+    ]
+   },
+   "properties": {
+    "osm_id": "node/2794422850",
+    "name": "Müzəffəroba",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.786194,
+     41.505134
+    ]
+   },
+   "properties": {
+    "osm_id": "node/2794446026",
+    "name": "Müşfiq",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.782004,
+     41.493715
+    ]
+   },
+   "properties": {
+    "osm_id": "node/2794446027",
+    "name": "Müşkür",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.92337,
+     41.278619
+    ]
+   },
+   "properties": {
+    "osm_id": "node/2790912993",
+    "name": "Məliklər",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.800035,
+     41.539147
+    ]
+   },
+   "properties": {
+    "osm_id": "node/2794358631",
+    "name": "Məncəroba",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.691578,
+     41.761263
+    ]
+   },
+   "properties": {
+    "osm_id": "node/1915049339",
+    "name": "Nabran",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.791933,
+     41.596044
+    ]
+   },
+   "properties": {
+    "osm_id": "node/2794348481",
+    "name": "Nağıoba",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.916925,
+     41.518471
+    ]
+   },
+   "properties": {
+    "osm_id": "node/2794363254",
+    "name": "Niyazoba",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.642331,
+     41.355638
+    ]
+   },
+   "properties": {
+    "osm_id": "node/2789864621",
+    "name": "Nüqədiqazmalar",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.748261,
+     41.532909
+    ]
+   },
+   "properties": {
+    "osm_id": "node/2794377134",
+    "name": "Nərəcan",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.774788,
+     41.429706
+    ]
+   },
+   "properties": {
+    "osm_id": "node/2794488144",
+    "name": "Padar",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.729115,
+     41.550289
+    ]
+   },
+   "properties": {
+    "osm_id": "node/2794377135",
+    "name": "Palçıqoba",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.788648,
+     41.587642
+    ]
+   },
+   "properties": {
+    "osm_id": "node/2794348482",
+    "name": "Palıdlı",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.766925,
+     41.339118
+    ]
+   },
+   "properties": {
+    "osm_id": "node/7401846827",
+    "name": "Paşaoba",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.862141,
+     41.268725
+    ]
+   },
+   "properties": {
+    "osm_id": "node/2785376573",
+    "name": "Piramsan",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.659992,
+     41.554235
+    ]
+   },
+   "properties": {
+    "osm_id": "node/2794324443",
+    "name": "Pirquluoba",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.672071,
+     41.327754
+    ]
+   },
+   "properties": {
+    "osm_id": "node/2790398761",
+    "name": "Pirvahid",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.801362,
+     41.207974
+    ]
+   },
+   "properties": {
+    "osm_id": "node/2797994212",
+    "name": "Pirəbədil",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.671348,
+     41.676416
+    ]
+   },
+   "properties": {
+    "osm_id": "node/2793244211",
+    "name": "Pərdiqıran",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.641379,
+     41.374918
+    ]
+   },
+   "properties": {
+    "osm_id": "node/2786181863",
+    "name": "Qacar Zeyid",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.738222,
+     41.496507
+    ]
+   },
+   "properties": {
+    "osm_id": "node/2794407472",
+    "name": "Qadaşoba",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.880967,
+     41.418836
+    ]
+   },
+   "properties": {
+    "osm_id": "node/2788879847",
+    "name": "Qalağan",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.609201,
+     41.252994
+    ]
+   },
+   "properties": {
+    "osm_id": "node/2790257108",
+    "name": "Qamqam",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.87246,
+     41.482375
+    ]
+   },
+   "properties": {
+    "osm_id": "node/2429567737",
+    "name": "Qarabağlı",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.754702,
+     41.379527
+    ]
+   },
+   "properties": {
+    "osm_id": "node/2790912994",
+    "name": "Qaracıq Zeyid",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.844678,
+     41.559801
+    ]
+   },
+   "properties": {
+    "osm_id": "node/2794353491",
+    "name": "Qaracəlli",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.831535,
+     41.416578
+    ]
+   },
+   "properties": {
+    "osm_id": "node/1882501176",
+    "name": "Qaradağ Buduq",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.832245,
+     41.402907
+    ]
+   },
+   "properties": {
+    "osm_id": "node/2794507051",
+    "name": "Qaradağlı",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.872705,
+     41.431594
+    ]
+   },
+   "properties": {
+    "osm_id": "node/7271330791",
+    "name": "Qaraqaşlı",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.819775,
+     41.456191
+    ]
+   },
+   "properties": {
+    "osm_id": "node/7271282776",
+    "name": "Qaraqurdlu",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.678932,
+     41.360596
+    ]
+   },
+   "properties": {
+    "osm_id": "node/2795961850",
+    "name": "Qaraçay",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.773198,
+     41.388053
+    ]
+   },
+   "properties": {
+    "osm_id": "node/2794500017",
+    "name": "Qaraçaycek",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.83399,
+     41.444467
+    ]
+   },
+   "properties": {
+    "osm_id": "node/2788879850",
+    "name": "Qaraçı",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.969599,
+     41.454533
+    ]
+   },
+   "properties": {
+    "osm_id": "node/2794526815",
+    "name": "Qarğalıq",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.673714,
+     41.762453
+    ]
+   },
+   "properties": {
+    "osm_id": "node/7688270265",
+    "name": "Qasımkənd Nabran",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.748849,
+     41.271071
+    ]
+   },
+   "properties": {
+    "osm_id": "node/2798038538",
+    "name": "Qasımqışlaq",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.636416,
+     41.813201
+    ]
+   },
+   "properties": {
+    "osm_id": "node/3422152353",
+    "name": "Qazmalar Yalama",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.810186,
+     41.438431
+    ]
+   },
+   "properties": {
+    "osm_id": "node/3268755128",
+    "name": "Qobuqıraq",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.69446,
+     41.268864
+    ]
+   },
+   "properties": {
+    "osm_id": "node/2798038539",
+    "name": "Qorxmazoba",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.637692,
+     41.563041
+    ]
+   },
+   "properties": {
+    "osm_id": "node/1882923027",
+    "name": "Qoçaqqazma",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.724993,
+     41.572182
+    ]
+   },
+   "properties": {
+    "osm_id": "node/2793244214",
+    "name": "Qusarçay",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.717613,
+     41.470219
+    ]
+   },
+   "properties": {
+    "osm_id": "node/2794464606",
+    "name": "Qımılqışlaq",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.639324,
+     41.494681
+    ]
+   },
+   "properties": {
+    "osm_id": "node/2795812800",
+    "name": "Qıraqlı",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.769197,
+     41.366619
+    ]
+   },
+   "properties": {
+    "osm_id": "node/2790877119",
+    "name": "Qədmalıqışlaq",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.868113,
+     41.217885
+    ]
+   },
+   "properties": {
+    "osm_id": "node/2797990125",
+    "name": "Qələgah",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.901008,
+     41.258622
+    ]
+   },
+   "properties": {
+    "osm_id": "node/2785339980",
+    "name": "Qəndov",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.734177,
+     41.222082
+    ]
+   },
+   "properties": {
+    "osm_id": "node/2798033505",
+    "name": "Qənidərə",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.692495,
+     41.227123
+    ]
+   },
+   "properties": {
+    "osm_id": "node/2790384988",
+    "name": "Raziyələr",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.910905,
+     41.314252
+    ]
+   },
+   "properties": {
+    "osm_id": "node/2785364810",
+    "name": "Rəhimli",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.833645,
+     41.378909
+    ]
+   },
+   "properties": {
+    "osm_id": "node/2788578517",
+    "name": "Rəhimoba",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.759051,
+     41.51663
+    ]
+   },
+   "properties": {
+    "osm_id": "node/2794368052",
+    "name": "Sabiroba",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.697289,
+     41.72798
+    ]
+   },
+   "properties": {
+    "osm_id": "node/2793208793",
+    "name": "Sahillər",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     52.717615,
+     41.639848
+    ]
+   },
+   "properties": {
+    "osm_id": "node/13622008808",
+    "name": "Sartas",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     49.017026,
+     41.283971
+    ]
+   },
+   "properties": {
+    "osm_id": "node/2791004254",
+    "name": "Sarvan",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.932594,
+     41.405308
+    ]
+   },
+   "properties": {
+    "osm_id": "node/2788609911",
+    "name": "Sayad",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.733263,
+     41.705524
+    ]
+   },
+   "properties": {
+    "osm_id": "node/2793162802",
+    "name": "Seyidlikəndyeri",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.642972,
+     41.60444
+    ]
+   },
+   "properties": {
+    "osm_id": "node/2793244216",
+    "name": "Seyidlər",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.791998,
+     41.625017
+    ]
+   },
+   "properties": {
+    "osm_id": "node/2793265648",
+    "name": "Sibiroba",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.960987,
+     41.217509
+    ]
+   },
+   "properties": {
+    "osm_id": "node/2785339981",
+    "name": "Sincanboyad",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.677244,
+     41.226888
+    ]
+   },
+   "properties": {
+    "osm_id": "node/2790357995",
+    "name": "Sirt Çiçi",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.628208,
+     41.285568
+    ]
+   },
+   "properties": {
+    "osm_id": "node/2790226327",
+    "name": "Sofikənd",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.814318,
+     41.201698
+    ]
+   },
+   "properties": {
+    "osm_id": "node/2797994213",
+    "name": "Sumağava",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.714836,
+     41.386485
+    ]
+   },
+   "properties": {
+    "osm_id": "node/2790912995",
+    "name": "Suxtaqalaqışlaq",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.857801,
+     41.361866
+    ]
+   },
+   "properties": {
+    "osm_id": "node/2785393153",
+    "name": "Söhbətli",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.649678,
+     41.2259
+    ]
+   },
+   "properties": {
+    "osm_id": "node/2790357996",
+    "name": "Səbətlər",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.606421,
+     41.781494
+    ]
+   },
+   "properties": {
+    "osm_id": "node/2794191079",
+    "name": "Səlimoba",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.764363,
+     41.410071
+    ]
+   },
+   "properties": {
+    "osm_id": "node/2794500018",
+    "name": "Sərkərli",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.661031,
+     41.266387
+    ]
+   },
+   "properties": {
+    "osm_id": "node/2790368092",
+    "name": "Talabı",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.602314,
+     41.705549
+    ]
+   },
+   "properties": {
+    "osm_id": "node/2794310416",
+    "name": "Tağaroba",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.633235,
+     41.263896
+    ]
+   },
+   "properties": {
+    "osm_id": "node/2790368094",
+    "name": "Toxmar",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.723414,
+     41.31704
+    ]
+   },
+   "properties": {
+    "osm_id": "node/2789944203",
+    "name": "Tələbiqışlaq",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.619436,
+     41.203875
+    ]
+   },
+   "properties": {
+    "osm_id": "node/2790272396",
+    "name": "Təngəaltı",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.887309,
+     41.34668
+    ]
+   },
+   "properties": {
+    "osm_id": "node/2791004260",
+    "name": "Təzəkənd",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.922766,
+     41.339253
+    ]
+   },
+   "properties": {
+    "osm_id": "node/2785369735",
+    "name": "Udullu",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.757216,
+     41.45004
+    ]
+   },
+   "properties": {
+    "osm_id": "node/2794464607",
+    "name": "Uryanoba",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.845408,
+     41.421847
+    ]
+   },
+   "properties": {
+    "osm_id": "node/2794507053",
+    "name": "Ustacəlilli",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.917006,
+     41.288729
+    ]
+   },
+   "properties": {
+    "osm_id": "node/2785361740",
+    "name": "Uzunboyat",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.779434,
+     41.336332
+    ]
+   },
+   "properties": {
+    "osm_id": "node/2785400489",
+    "name": "Vəlvələ",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.76094,
+     41.662405
+    ]
+   },
+   "properties": {
+    "osm_id": "node/7681328115",
+    "name": "Vələmir",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.911047,
+     41.378897
+    ]
+   },
+   "properties": {
+    "osm_id": "node/2794520694",
+    "name": "Xanlıqoba",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.695417,
+     41.289952
+    ]
+   },
+   "properties": {
+    "osm_id": "node/2798073622",
+    "name": "Xaruşa",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.713292,
+     41.255008
+    ]
+   },
+   "properties": {
+    "osm_id": "node/2798033506",
+    "name": "Xaspolad",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.826993,
+     41.488313
+    ]
+   },
+   "properties": {
+    "osm_id": "node/2794532214",
+    "name": "Xaspoladoba",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.738533,
+     41.685972
+    ]
+   },
+   "properties": {
+    "osm_id": "node/2793208796",
+    "name": "Xuray",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.887902,
+     41.369112
+    ]
+   },
+   "properties": {
+    "osm_id": "node/2794507054",
+    "name": "Xırdaoymaq",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.984603,
+     41.299733
+    ]
+   },
+   "properties": {
+    "osm_id": "node/2791004264",
+    "name": "Xəlilli",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.849275,
+     41.568405
+    ]
+   },
+   "properties": {
+    "osm_id": "node/2794353492",
+    "name": "Xəzərli",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     49.102023,
+     41.217027
+    ]
+   },
+   "properties": {
+    "osm_id": "node/2791004268",
+    "name": "Yalavanc",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.600822,
+     41.743047
+    ]
+   },
+   "properties": {
+    "osm_id": "node/1882535435",
+    "name": "Yaquboba",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.663734,
+     41.539262
+    ]
+   },
+   "properties": {
+    "osm_id": "node/2794326752",
+    "name": "Yeni Sudur",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.720911,
+     41.24929
+    ]
+   },
+   "properties": {
+    "osm_id": "node/7399432507",
+    "name": "Yeni Xaspolad",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.743488,
+     41.423653
+    ]
+   },
+   "properties": {
+    "osm_id": "node/1882525033",
+    "name": "Yergüc",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.810296,
+     41.21751
+    ]
+   },
+   "properties": {
+    "osm_id": "node/2798015106",
+    "name": "Zöhramlı",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.641871,
+     41.397373
+    ]
+   },
+   "properties": {
+    "osm_id": "node/2795912909",
+    "name": "Zərdabi",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.700925,
+     41.241608
+    ]
+   },
+   "properties": {
+    "osm_id": "node/2798033508",
+    "name": "Zərqava",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.803676,
+     41.373813
+    ]
+   },
+   "properties": {
+    "osm_id": "node/2786049213",
+    "name": "Zərğov",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.869684,
+     41.393515
+    ]
+   },
+   "properties": {
+    "osm_id": "node/1882503470",
+    "name": "Çarxı",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.862604,
+     41.44351
+    ]
+   },
+   "properties": {
+    "osm_id": "node/2794520695",
+    "name": "Çaxmaqlı",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.701058,
+     41.653472
+    ]
+   },
+   "properties": {
+    "osm_id": "node/1882509878",
+    "name": "Çaxçaxlı",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     49.034955,
+     41.380654
+    ]
+   },
+   "properties": {
+    "osm_id": "node/2794520696",
+    "name": "Çayqaraqaşlı",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.753005,
+     41.237318
+    ]
+   },
+   "properties": {
+    "osm_id": "node/7284104410",
+    "name": "Çayqışlaq",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.72215,
+     41.342791
+    ]
+   },
+   "properties": {
+    "osm_id": "node/2790398763",
+    "name": "Çağacıq",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.781101,
+     41.524878
+    ]
+   },
+   "properties": {
+    "osm_id": "node/1882514394",
+    "name": "Çiləgir",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.719363,
+     41.54717
+    ]
+   },
+   "properties": {
+    "osm_id": "node/2794377136",
+    "name": "Çinartala",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.677998,
+     41.213678
+    ]
+   },
+   "properties": {
+    "osm_id": "node/2790357997",
+    "name": "Çiçi",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.733841,
+     41.463353
+    ]
+   },
+   "properties": {
+    "osm_id": "node/1882517500",
+    "name": "Çuxuroba",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     49.00549,
+     41.335383
+    ]
+   },
+   "properties": {
+    "osm_id": "node/2794520697",
+    "name": "Çölquşçu",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.814571,
+     41.36379
+    ]
+   },
+   "properties": {
+    "osm_id": "node/1882513007",
+    "name": "Çılğır",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.729531,
+     41.441742
+    ]
+   },
+   "properties": {
+    "osm_id": "node/2794464608",
+    "name": "Üçgünqışlaq",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.796004,
+     41.347263
+    ]
+   },
+   "properties": {
+    "osm_id": "node/7279951416",
+    "name": "İbrahimhaput",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.622776,
+     41.629082
+    ]
+   },
+   "properties": {
+    "osm_id": "node/2095650472",
+    "name": "İdrisoba",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.80502,
+     41.325016
+    ]
+   },
+   "properties": {
+    "osm_id": "node/2790912996",
+    "name": "İdrisqışlaq",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.919263,
+     41.461192
+    ]
+   },
+   "properties": {
+    "osm_id": "node/2095653372",
+    "name": "İlxıçı Həsən",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.998266,
+     41.415714
+    ]
+   },
+   "properties": {
+    "osm_id": "node/2095654306",
+    "name": "İlxıçı Məmmədxan",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.601788,
+     41.364608
+    ]
+   },
+   "properties": {
+    "osm_id": "node/2795937462",
+    "name": "İqrıq",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.731685,
+     41.266431
+    ]
+   },
+   "properties": {
+    "osm_id": "node/2798038540",
+    "name": "İsnov",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.753718,
+     41.343266
+    ]
+   },
+   "properties": {
+    "osm_id": "node/2785402613",
+    "name": "İsnovqışlaq",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.878282,
+     41.285613
+    ]
+   },
+   "properties": {
+    "osm_id": "node/2791004274",
+    "name": "Şahnəzərli",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.665975,
+     41.638972
+    ]
+   },
+   "properties": {
+    "osm_id": "node/2794276688",
+    "name": "Şollar",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.777832,
+     41.404454
+    ]
+   },
+   "properties": {
+    "osm_id": "node/2794500020",
+    "name": "Şıxaput",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.68334,
+     41.479149
+    ]
+   },
+   "properties": {
+    "osm_id": "node/2794407474",
+    "name": "Şıxlar",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.82297,
+     41.546669
+    ]
+   },
+   "properties": {
+    "osm_id": "node/2794353493",
+    "name": "Şərifoba",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.885761,
+     41.541057
+    ]
+   },
+   "properties": {
+    "osm_id": "node/1882531709",
+    "name": "Əbilyataq",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.8124,
+     41.51758
+    ]
+   },
+   "properties": {
+    "osm_id": "node/1882533495",
+    "name": "Əhmədoba",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.675876,
+     41.451283
+    ]
+   },
+   "properties": {
+    "osm_id": "node/2794474600",
+    "name": "Əliməmmədoba",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.63577,
+     41.424207
+    ]
+   },
+   "properties": {
+    "osm_id": "node/2795937463",
+    "name": "Ərməkiqışlaq",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.9504,
+     41.419841
+    ]
+   },
+   "properties": {
+    "osm_id": "node/1882534169",
+    "name": "Ərəb",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.852231,
+     41.274248
+    ]
+   },
+   "properties": {
+    "osm_id": "node/2791004279",
+    "name": "Ərəblər",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.821818,
+     41.504446
+    ]
+   },
+   "properties": {
+    "osm_id": "node/1882489725",
+    "name": "Əzizli",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     49.050156,
+     46.659927
+    ]
+   },
+   "properties": {
+    "osm_id": "node/253733645",
+    "name": "Акколь",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": "4738"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     54.096185,
+     42.968687
+    ]
+   },
+   "properties": {
+    "osm_id": "node/11616057378",
+    "name": "Аккудук",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": "151"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     51.954589,
+     47.194766
+    ]
+   },
+   "properties": {
+    "osm_id": "node/2555357050",
+    "name": "Аксай",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": "4444"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     51.168222,
+     43.635336
+    ]
+   },
+   "properties": {
+    "osm_id": "node/729610410",
+    "name": "Актау",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": "273830"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     51.060502,
+     43.783177
+    ]
+   },
+   "properties": {
+    "osm_id": "node/4164640489",
+    "name": "Акшукур",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": "12179"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     52.836056,
+     44.823097
+    ]
+   },
+   "properties": {
+    "osm_id": "node/1480778254",
+    "name": "Акшымырау",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": "1117"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     49.432841,
+     46.609341
+    ]
+   },
+   "properties": {
+    "osm_id": "node/3623018629",
+    "name": "Алга",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": "1880"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.667276,
+     41.494523
+    ]
+   },
+   "properties": {
+    "osm_id": "node/1882157548",
+    "name": "Алексеевка",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.693705,
+     46.181466
+    ]
+   },
+   "properties": {
+    "osm_id": "node/2138706338",
+    "name": "Алексеевка",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     49.439723,
+     46.628794
+    ]
+   },
+   "properties": {
+    "osm_id": "node/3623018636",
+    "name": "Алипова",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": "8"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.959502,
+     46.503635
+    ]
+   },
+   "properties": {
+    "osm_id": "node/1923117377",
+    "name": "Амангельды",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": "400"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     50.298359,
+     46.820408
+    ]
+   },
+   "properties": {
+    "osm_id": "node/3623018630",
+    "name": "Амангельды",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": "36"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     51.762617,
+     46.962351
+    ]
+   },
+   "properties": {
+    "osm_id": "node/5924007386",
+    "name": "Амангельды",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": "1754"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.818221,
+     46.493459
+    ]
+   },
+   "properties": {
+    "osm_id": "node/5924510164",
+    "name": "Арна",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": "662"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     51.206906,
+     43.663505
+    ]
+   },
+   "properties": {
+    "osm_id": "node/4165966933",
+    "name": "Атамекен",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": "29294"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     51.913898,
+     47.106718
+    ]
+   },
+   "properties": {
+    "osm_id": "node/98022062",
+    "name": "Атырау",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": "323295"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     49.549585,
+     46.706308
+    ]
+   },
+   "properties": {
+    "osm_id": "node/2133020707",
+    "name": "Афанасьева",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": "323"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.689316,
+     46.47564
+    ]
+   },
+   "properties": {
+    "osm_id": "node/2138706346",
+    "name": "Бакланье",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.64802,
+     46.607726
+    ]
+   },
+   "properties": {
+    "osm_id": "node/1983426001",
+    "name": "Балыкши",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": "363"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.731465,
+     46.374485
+    ]
+   },
+   "properties": {
+    "osm_id": "node/2138706347",
+    "name": "Барановка",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.830053,
+     41.597098
+    ]
+   },
+   "properties": {
+    "osm_id": "node/1882500688",
+    "name": "Барахум",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     51.20887,
+     43.687016
+    ]
+   },
+   "properties": {
+    "osm_id": "node/3714027779",
+    "name": "Баскудук",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": "31534"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     52.49495,
+     43.854444
+    ]
+   },
+   "properties": {
+    "osm_id": "node/11657911658",
+    "name": "Баскудук",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": "61"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     51.404417,
+     43.629276
+    ]
+   },
+   "properties": {
+    "osm_id": "node/4023360635",
+    "name": "Батыр",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": "16621"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     50.247673,
+     44.542786
+    ]
+   },
+   "properties": {
+    "osm_id": "node/1952556528",
+    "name": "Баутино",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": "3903"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     51.306989,
+     43.765175
+    ]
+   },
+   "properties": {
+    "osm_id": "node/5912292146",
+    "name": "Баянды",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": "7758"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     52.079781,
+     43.885052
+    ]
+   },
+   "properties": {
+    "osm_id": "node/1914735517",
+    "name": "Беки",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": "409"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     51.92174,
+     47.169419
+    ]
+   },
+   "properties": {
+    "osm_id": "node/1812182733",
+    "name": "Береке",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": "3123"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.996575,
+     46.490587
+    ]
+   },
+   "properties": {
+    "osm_id": "node/1923120704",
+    "name": "Бирлик",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": "1699"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     51.355248,
+     43.691239
+    ]
+   },
+   "properties": {
+    "osm_id": "node/4164640490",
+    "name": "Бирлик",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": "102"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.880752,
+     46.262902
+    ]
+   },
+   "properties": {
+    "osm_id": "node/2211760000",
+    "name": "Блиново",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": "283"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     52.946203,
+     44.158687
+    ]
+   },
+   "properties": {
+    "osm_id": "node/3725661957",
+    "name": "Боздак",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": "252"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.764406,
+     46.546515
+    ]
+   },
+   "properties": {
+    "osm_id": "node/1701097240",
+    "name": "Бокейхан",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": "1789"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     53.679565,
+     42.328819
+    ]
+   },
+   "properties": {
+    "osm_id": "node/4124150099",
+    "name": "Болашак",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": "764"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.866335,
+     46.567833
+    ]
+   },
+   "properties": {
+    "osm_id": "node/1923148589",
+    "name": "Большой Куйген",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": "125"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.652929,
+     46.310852
+    ]
+   },
+   "properties": {
+    "osm_id": "node/2138706352",
+    "name": "Большой Могой",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     53.209755,
+     42.830347
+    ]
+   },
+   "properties": {
+    "osm_id": "node/2398686356",
+    "name": "Бопай",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     53.020731,
+     43.456357
+    ]
+   },
+   "properties": {
+    "osm_id": "node/11187734846",
+    "name": "Бостан",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": "2028"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     52.757749,
+     43.167583
+    ]
+   },
+   "properties": {
+    "osm_id": "node/11187671820",
+    "name": "Ботагоз",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": "10"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.725045,
+     46.425683
+    ]
+   },
+   "properties": {
+    "osm_id": "node/2138706368",
+    "name": "Ватажка",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     53.445598,
+     46.312801
+    ]
+   },
+   "properties": {
+    "osm_id": "node/2330572237",
+    "name": "Вахтовый поселок Шанырак",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.748641,
+     46.275587
+    ]
+   },
+   "properties": {
+    "osm_id": "node/3259044389",
+    "name": "Верхние Колки",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     52.572198,
+     41.538724
+    ]
+   },
+   "properties": {
+    "osm_id": "node/1068535286",
+    "name": "Гарабогаз",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": "7877"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.881328,
+     46.63301
+    ]
+   },
+   "properties": {
+    "osm_id": "node/5924510319",
+    "name": "Гизата Алипова",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": "446"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.977331,
+     46.302006
+    ]
+   },
+   "properties": {
+    "osm_id": "node/3259057157",
+    "name": "Госзаповедника",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.709263,
+     41.748395
+    ]
+   },
+   "properties": {
+    "osm_id": "node/2794276687",
+    "name": "Далгалы",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     51.75106,
+     46.957835
+    ]
+   },
+   "properties": {
+    "osm_id": "node/5924007390",
+    "name": "Дамба",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": "2442"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     49.217677,
+     46.56914
+    ]
+   },
+   "properties": {
+    "osm_id": "node/3623018647",
+    "name": "Даулет",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": "126"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     51.325402,
+     43.702228
+    ]
+   },
+   "properties": {
+    "osm_id": "node/4164640491",
+    "name": "Даулет",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": "10135"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     49.358461,
+     46.622916
+    ]
+   },
+   "properties": {
+    "osm_id": "node/2133015851",
+    "name": "Даулеткерей",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": "811"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.604866,
+     46.420744
+    ]
+   },
+   "properties": {
+    "osm_id": "node/1986991176",
+    "name": "Диановка",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.607377,
+     46.481786
+    ]
+   },
+   "properties": {
+    "osm_id": "node/1986988978",
+    "name": "Долгинский",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.613031,
+     41.543818
+    ]
+   },
+   "properties": {
+    "osm_id": "node/2794394627",
+    "name": "Ени-Хеят",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     51.802812,
+     47.025711
+    ]
+   },
+   "properties": {
+    "osm_id": "node/5924013015",
+    "name": "Еркинкала",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": "10939"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     49.110282,
+     46.548247
+    ]
+   },
+   "properties": {
+    "osm_id": "node/3623018664",
+    "name": "Жамбыл",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": "647"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     50.559253,
+     47.044751
+    ]
+   },
+   "properties": {
+    "osm_id": "node/11176455735",
+    "name": "Жана Жанбай",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": "287"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     53.87419,
+     46.931561
+    ]
+   },
+   "properties": {
+    "osm_id": "node/2378836174",
+    "name": "Жана Каратон",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": "6966"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.810895,
+     46.504486
+    ]
+   },
+   "properties": {
+    "osm_id": "node/1923077056",
+    "name": "Жанаауыл",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": "511"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     52.855622,
+     43.338103
+    ]
+   },
+   "properties": {
+    "osm_id": "node/253063867",
+    "name": "Жанаозен",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": "75604"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     51.820762,
+     46.997872
+    ]
+   },
+   "properties": {
+    "osm_id": "node/5924007387",
+    "name": "Жанаталап",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": "5307"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     50.805889,
+     47.048649
+    ]
+   },
+   "properties": {
+    "osm_id": "node/2385367971",
+    "name": "Жанбай",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": "3231"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     52.791588,
+     43.769834
+    ]
+   },
+   "properties": {
+    "osm_id": "node/9459967739",
+    "name": "Жарма",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": "103"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     52.457615,
+     44.149212
+    ]
+   },
+   "properties": {
+    "osm_id": "node/2521404533",
+    "name": "Жармыш",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": "1984"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     49.018387,
+     46.570631
+    ]
+   },
+   "properties": {
+    "osm_id": "node/3623018662",
+    "name": "Жасарал",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": "80"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.68277,
+     46.565723
+    ]
+   },
+   "properties": {
+    "osm_id": "node/1983412808",
+    "name": "Жасталап",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": "325"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     52.101463,
+     43.588365
+    ]
+   },
+   "properties": {
+    "osm_id": "node/1914731530",
+    "name": "Жетыбай",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": "13528"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     49.342346,
+     46.625215
+    ]
+   },
+   "properties": {
+    "osm_id": "node/5924510305",
+    "name": "Жумекен",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": "1930"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.646618,
+     46.625439
+    ]
+   },
+   "properties": {
+    "osm_id": "node/1986965863",
+    "name": "Жыланды",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": "1894"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     51.705424,
+     44.19711
+    ]
+   },
+   "properties": {
+    "osm_id": "node/4013040181",
+    "name": "Жынгылды",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": "2820"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.609245,
+     46.179147
+    ]
+   },
+   "properties": {
+    "osm_id": "node/2138712374",
+    "name": "Зеленга",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.731365,
+     46.187523
+    ]
+   },
+   "properties": {
+    "osm_id": "node/2138706377",
+    "name": "Зелёный Остров",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     50.140537,
+     46.741638
+    ]
+   },
+   "properties": {
+    "osm_id": "node/3623018640",
+    "name": "Зинеден",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": "1242"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.632136,
+     46.365161
+    ]
+   },
+   "properties": {
+    "osm_id": "node/2211612718",
+    "name": "Ильинка",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     49.428145,
+     46.606259
+    ]
+   },
+   "properties": {
+    "osm_id": "node/3623018661",
+    "name": "Иманово",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": "243"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     50.069476,
+     46.800076
+    ]
+   },
+   "properties": {
+    "osm_id": "node/3623018641",
+    "name": "Исатай",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": "1466"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     49.310964,
+     46.6138
+    ]
+   },
+   "properties": {
+    "osm_id": "node/4052824808",
+    "name": "Кадырка",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": "872"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.660227,
+     46.227339
+    ]
+   },
+   "properties": {
+    "osm_id": "node/3259027183",
+    "name": "Казенный Бугор",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.878426,
+     46.344722
+    ]
+   },
+   "properties": {
+    "osm_id": "node/1987036456",
+    "name": "Калинино",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     54.125768,
+     47.001173
+    ]
+   },
+   "properties": {
+    "osm_id": "node/9075043011",
+    "name": "Карагай",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": "151"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     51.295712,
+     45.195085
+    ]
+   },
+   "properties": {
+    "osm_id": "node/2698033442",
+    "name": "Каражанбас",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     49.453712,
+     46.617379
+    ]
+   },
+   "properties": {
+    "osm_id": "node/3623018635",
+    "name": "Караколь",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": "52"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.630746,
+     46.547005
+    ]
+   },
+   "properties": {
+    "osm_id": "node/4410212098",
+    "name": "Караозек",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     53.589721,
+     46.98056
+    ]
+   },
+   "properties": {
+    "osm_id": "node/5924073963",
+    "name": "Караша",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": "28"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     49.294474,
+     46.551187
+    ]
+   },
+   "properties": {
+    "osm_id": "node/5924568380",
+    "name": "Каспий",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": "172"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     52.904585,
+     43.32339
+    ]
+   },
+   "properties": {
+    "osm_id": "node/11190555065",
+    "name": "Кендерли",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": "12868"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     51.694,
+     44.760447
+    ]
+   },
+   "properties": {
+    "osm_id": "node/11657911625",
+    "name": "Киякты",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": "63"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     53.679585,
+     47.004036
+    ]
+   },
+   "properties": {
+    "osm_id": "node/5924073982",
+    "name": "Койсары",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": "16"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     49.525093,
+     46.627449
+    ]
+   },
+   "properties": {
+    "osm_id": "node/3623018648",
+    "name": "Кокарна",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": "59"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.804327,
+     46.44533
+    ]
+   },
+   "properties": {
+    "osm_id": "node/2138706389",
+    "name": "Конный Могой",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.62056,
+     46.599697
+    ]
+   },
+   "properties": {
+    "osm_id": "node/1983440911",
+    "name": "Коптогай",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": "775"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.608312,
+     46.272174
+    ]
+   },
+   "properties": {
+    "osm_id": "node/2138706392",
+    "name": "Корни",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     53.79761,
+     46.848301
+    ]
+   },
+   "properties": {
+    "osm_id": "node/253722149",
+    "name": "Косчагил",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": "4049"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.733385,
+     46.531861
+    ]
+   },
+   "properties": {
+    "osm_id": "node/1922879648",
+    "name": "Кошелевка",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": "118"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.649564,
+     46.060762
+    ]
+   },
+   "properties": {
+    "osm_id": "node/13755678941",
+    "name": "Красный",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.794961,
+     41.566552
+    ]
+   },
+   "properties": {
+    "osm_id": "node/2095672783",
+    "name": "Красный Хутор",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.637888,
+     46.267479
+    ]
+   },
+   "properties": {
+    "osm_id": "node/2138706401",
+    "name": "Крутое",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.702247,
+     46.419295
+    ]
+   },
+   "properties": {
+    "osm_id": "node/2138706404",
+    "name": "Кудрино",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.796764,
+     46.518803
+    ]
+   },
+   "properties": {
+    "osm_id": "node/1923042917",
+    "name": "Кудряшово",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": "1099"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.620307,
+     41.500431
+    ]
+   },
+   "properties": {
+    "osm_id": "node/2795812796",
+    "name": "Кузунгышлаг",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     53.013925,
+     43.291467
+    ]
+   },
+   "properties": {
+    "osm_id": "node/11657318716",
+    "name": "Куланды",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": "1623"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     54.012918,
+     46.962148
+    ]
+   },
+   "properties": {
+    "osm_id": "node/253716507",
+    "name": "Кульсары",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": "66580"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     49.185471,
+     46.55862
+    ]
+   },
+   "properties": {
+    "osm_id": "node/3623018643",
+    "name": "Кумаргали",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": "112"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     51.775441,
+     46.968697
+    ]
+   },
+   "properties": {
+    "osm_id": "node/5924007389",
+    "name": "Курмангазы",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": "2007"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     49.270185,
+     46.604681
+    ]
+   },
+   "properties": {
+    "osm_id": "node/11019835973",
+    "name": "Курмангазы",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": "14592"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     51.67968,
+     43.176664
+    ]
+   },
+   "properties": {
+    "osm_id": "node/253075983",
+    "name": "Курык",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": "11565"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     52.674557,
+     44.889339
+    ]
+   },
+   "properties": {
+    "osm_id": "node/1480778266",
+    "name": "Кызан",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": "1929"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     51.790066,
+     46.976409
+    ]
+   },
+   "properties": {
+    "osm_id": "node/5924007388",
+    "name": "Кызыл балык",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": "3180"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     50.505367,
+     44.29707
+    ]
+   },
+   "properties": {
+    "osm_id": "node/2698104482",
+    "name": "Кызылозен",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": "909"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     53.038296,
+     43.448353
+    ]
+   },
+   "properties": {
+    "osm_id": "node/3716813993",
+    "name": "Кызылсай",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": "5803"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     51.342925,
+     43.68107
+    ]
+   },
+   "properties": {
+    "osm_id": "node/4164640492",
+    "name": "Кызылтобе",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": "25188"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.654993,
+     41.621091
+    ]
+   },
+   "properties": {
+    "osm_id": "node/2095665469",
+    "name": "Кёгняхудат",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.743682,
+     46.380612
+    ]
+   },
+   "properties": {
+    "osm_id": "node/2138706408",
+    "name": "Лебяжье",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.647183,
+     46.17048
+    ]
+   },
+   "properties": {
+    "osm_id": "node/2138712375",
+    "name": "Маково",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.648272,
+     46.328056
+    ]
+   },
+   "properties": {
+    "osm_id": "node/2138706412",
+    "name": "Малый Могой",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     51.304714,
+     43.692318
+    ]
+   },
+   "properties": {
+    "osm_id": "node/3714027780",
+    "name": "Мангистау",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": "35604"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.716036,
+     46.408188
+    ]
+   },
+   "properties": {
+    "osm_id": "node/1883142347",
+    "name": "Марфино",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.797796,
+     41.570914
+    ]
+   },
+   "properties": {
+    "osm_id": "node/2794350020",
+    "name": "Меджидоба",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.653348,
+     46.369331
+    ]
+   },
+   "properties": {
+    "osm_id": "node/2211612719",
+    "name": "Мешково",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.774088,
+     46.325341
+    ]
+   },
+   "properties": {
+    "osm_id": "node/2211760001",
+    "name": "Мултаново",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": "1183"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     52.087936,
+     43.498503
+    ]
+   },
+   "properties": {
+    "osm_id": "node/5912358772",
+    "name": "Мунайшы",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": "5209"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.912593,
+     46.369171
+    ]
+   },
+   "properties": {
+    "osm_id": "node/1987038970",
+    "name": "Нариманово",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     50.528762,
+     47.042017
+    ]
+   },
+   "properties": {
+    "osm_id": "node/11176496243",
+    "name": "Нарын",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": "812"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.818009,
+     46.275079
+    ]
+   },
+   "properties": {
+    "osm_id": "node/2211611974",
+    "name": "Нововасильево",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.837032,
+     46.445957
+    ]
+   },
+   "properties": {
+    "osm_id": "node/2138706423",
+    "name": "Новокрасное",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.854323,
+     46.430618
+    ]
+   },
+   "properties": {
+    "osm_id": "node/2138706430",
+    "name": "Новомаячное",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.646468,
+     41.465805
+    ]
+   },
+   "properties": {
+    "osm_id": "node/2795812798",
+    "name": "Новониколаевка",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.814531,
+     46.3843
+    ]
+   },
+   "properties": {
+    "osm_id": "node/1987027383",
+    "name": "Новояцкий",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     49.130103,
+     46.603289
+    ]
+   },
+   "properties": {
+    "osm_id": "node/3623018673",
+    "name": "Нуржау",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": "2065"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     52.433292,
+     44.067545
+    ]
+   },
+   "properties": {
+    "osm_id": "node/11657911671",
+    "name": "Онды",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": "825"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     49.205264,
+     46.599575
+    ]
+   },
+   "properties": {
+    "osm_id": "node/5924568339",
+    "name": "Орлы",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": "2113"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.890751,
+     41.316711
+    ]
+   },
+   "properties": {
+    "osm_id": "node/2791004249",
+    "name": "Падар",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.604052,
+     46.39176
+    ]
+   },
+   "properties": {
+    "osm_id": "node/13755683910",
+    "name": "Разбугорье",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.710642,
+     46.210154
+    ]
+   },
+   "properties": {
+    "osm_id": "node/2138706433",
+    "name": "Разино",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     51.837819,
+     47.057171
+    ]
+   },
+   "properties": {
+    "osm_id": "node/5924026791",
+    "name": "Ракуша",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": "5610"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     52.914576,
+     43.327303
+    ]
+   },
+   "properties": {
+    "osm_id": "node/6067832385",
+    "name": "Рахат",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": "35468"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     53.053785,
+     43.789363
+    ]
+   },
+   "properties": {
+    "osm_id": "node/9459967755",
+    "name": "Сазды",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": "153"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     51.031548,
+     43.838597
+    ]
+   },
+   "properties": {
+    "osm_id": "node/5912323461",
+    "name": "Саина Шапагатова",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": "8947"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     53.533142,
+     44.327709
+    ]
+   },
+   "properties": {
+    "osm_id": "node/476293790",
+    "name": "Сайотес",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": "1883"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.691926,
+     46.465158
+    ]
+   },
+   "properties": {
+    "osm_id": "node/2138706437",
+    "name": "Самойловский",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.779586,
+     46.332477
+    ]
+   },
+   "properties": {
+    "osm_id": "node/2211760002",
+    "name": "Сармантаевка",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.917027,
+     46.50243
+    ]
+   },
+   "properties": {
+    "osm_id": "node/1923103026",
+    "name": "Сафоновка",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": "1774"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     51.620749,
+     45.245524
+    ]
+   },
+   "properties": {
+    "osm_id": "node/2698033444",
+    "name": "Северное Бузачи",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     53.388226,
+     43.364754
+    ]
+   },
+   "properties": {
+    "osm_id": "node/3541322553",
+    "name": "Сенек",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": "1668"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.708277,
+     46.251729
+    ]
+   },
+   "properties": {
+    "osm_id": "node/2138706441",
+    "name": "Сорочье",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.670046,
+     41.658849
+    ]
+   },
+   "properties": {
+    "osm_id": "node/2793244219",
+    "name": "Сусайкышлак",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     51.899472,
+     47.027618
+    ]
+   },
+   "properties": {
+    "osm_id": "node/5924052975",
+    "name": "Таскала",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": "9012"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     52.127589,
+     44.519878
+    ]
+   },
+   "properties": {
+    "osm_id": "node/11657911586",
+    "name": "Тасмурын",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": "23"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     51.348659,
+     44.346506
+    ]
+   },
+   "properties": {
+    "osm_id": "node/2364065288",
+    "name": "Таушык",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": "2765"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.643585,
+     41.759974
+    ]
+   },
+   "properties": {
+    "osm_id": "node/2792906958",
+    "name": "Тел",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     52.852253,
+     43.312653
+    ]
+   },
+   "properties": {
+    "osm_id": "node/3716812558",
+    "name": "Тенге",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": "15894"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     53.478297,
+     46.390749
+    ]
+   },
+   "properties": {
+    "osm_id": "node/253722523",
+    "name": "Тенгиз",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     49.208024,
+     46.549992
+    ]
+   },
+   "properties": {
+    "osm_id": "node/3546779185",
+    "name": "Тениз",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": "1547"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     52.087887,
+     44.479935
+    ]
+   },
+   "properties": {
+    "osm_id": "node/1480778272",
+    "name": "Тиген",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": "76"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.844136,
+     41.584983
+    ]
+   },
+   "properties": {
+    "osm_id": "node/2794348483",
+    "name": "Тиканоба",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.611484,
+     46.01887
+    ]
+   },
+   "properties": {
+    "osm_id": "node/2138901986",
+    "name": "Тишково",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     51.95396,
+     47.163473
+    ]
+   },
+   "properties": {
+    "osm_id": "node/5924055118",
+    "name": "Томарлы",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": "18879"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     53.865584,
+     47.005079
+    ]
+   },
+   "properties": {
+    "osm_id": "node/5924067574",
+    "name": "Тургызба",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": "3397"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     51.941661,
+     44.149602
+    ]
+   },
+   "properties": {
+    "osm_id": "node/4013040122",
+    "name": "Тущыбек",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": "298"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     51.964409,
+     44.734854
+    ]
+   },
+   "properties": {
+    "osm_id": "node/1480778282",
+    "name": "Тущыкудук",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": "1908"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.624995,
+     46.444097
+    ]
+   },
+   "properties": {
+    "osm_id": "node/1986990165",
+    "name": "Тюрино",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.816571,
+     41.571276
+    ]
+   },
+   "properties": {
+    "osm_id": "node/2794348484",
+    "name": "Узуноба",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     51.243697,
+     43.59759
+    ]
+   },
+   "properties": {
+    "osm_id": "node/2587821531",
+    "name": "Умирзак",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": "7510"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     52.722609,
+     43.825347
+    ]
+   },
+   "properties": {
+    "osm_id": "node/2575440287",
+    "name": "Уштаган",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": "1516"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     50.261929,
+     44.508556
+    ]
+   },
+   "properties": {
+    "osm_id": "node/98054566",
+    "name": "Форт-Шевченко",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": "8778"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.80116,
+     41.465534
+    ]
+   },
+   "properties": {
+    "osm_id": "node/3129805281",
+    "name": "Хачмаз",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": "43000"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.628632,
+     41.532004
+    ]
+   },
+   "properties": {
+    "osm_id": "node/2095640044",
+    "name": "Хебибкенд",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     49.062525,
+     46.610525
+    ]
+   },
+   "properties": {
+    "osm_id": "node/3623018637",
+    "name": "Хиуаз",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": "3022"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.680353,
+     41.632895
+    ]
+   },
+   "properties": {
+    "osm_id": "node/1887565774",
+    "name": "Худат",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": "17000"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.724986,
+     46.192007
+    ]
+   },
+   "properties": {
+    "osm_id": "node/2138706460",
+    "name": "Цветное",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.634689,
+     46.318101
+    ]
+   },
+   "properties": {
+    "osm_id": "node/2138706463",
+    "name": "Черный Бугор",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.719082,
+     46.306097
+    ]
+   },
+   "properties": {
+    "osm_id": "node/2138706474",
+    "name": "Чуркин",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.994703,
+     41.208437
+    ]
+   },
+   "properties": {
+    "osm_id": "node/1849683437",
+    "name": "Шабран",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": "25600"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     49.009907,
+     46.581547
+    ]
+   },
+   "properties": {
+    "osm_id": "node/3623018672",
+    "name": "Шагырлы",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": "245"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     49.176296,
+     46.534695
+    ]
+   },
+   "properties": {
+    "osm_id": "node/5924568309",
+    "name": "Шайхы",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": "51"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     51.817924,
+     44.241669
+    ]
+   },
+   "properties": {
+    "osm_id": "node/3725901572",
+    "name": "Шайыр",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": "1466"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     52.092407,
+     44.8144
+    ]
+   },
+   "properties": {
+    "osm_id": "node/1480778285",
+    "name": "Шебир",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": "1350"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     49.282591,
+     46.584014
+    ]
+   },
+   "properties": {
+    "osm_id": "node/5924568324",
+    "name": "Шестой",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": "275"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     52.155641,
+     44.141314
+    ]
+   },
+   "properties": {
+    "osm_id": "node/476263135",
+    "name": "Шетпе",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": "17078"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.650382,
+     41.801686
+    ]
+   },
+   "properties": {
+    "osm_id": "node/2794177553",
+    "name": "Шимал",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     53.921607,
+     47.04511
+    ]
+   },
+   "properties": {
+    "osm_id": "node/5924104938",
+    "name": "Шокпартогай",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": "3110"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.658089,
+     46.609383
+    ]
+   },
+   "properties": {
+    "osm_id": "node/1983419884",
+    "name": "Шортанбай",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": "1135"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.709559,
+     46.325445
+    ]
+   },
+   "properties": {
+    "osm_id": "node/2211612720",
+    "name": "Ямное",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     48.795838,
+     41.573454
+    ]
+   },
+   "properties": {
+    "osm_id": "node/2794350022",
+    "name": "Ятагоба",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": null
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     51.750691,
+     43.97963
+    ]
+   },
+   "properties": {
+    "osm_id": "node/5912323460",
+    "name": "разъезд 15",
+    "kind": "settlement",
+    "kind_label": "населённый пункт",
+    "population": "54"
+   }
+  }
+ ]
+}

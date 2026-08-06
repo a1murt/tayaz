@@ -44,6 +44,7 @@ RELEASE_FILES = (
     "shift_summary.json",
     "isohypse.geojson",
     "isohypse_summary.json",
+    "assets.geojson",
 )
 
 
@@ -191,6 +192,25 @@ def consistency(directory: Path) -> list[str]:
         aoi = _get(document, "grid.aoi_wgs84")
         if aoi and aoi != meta.get("aoi_wgs84"):
             problems.append("изогипсы собраны на другой области интереса")
+
+    # Справочный слой объектов тоже привязан к области. Проверка добавлена по
+    # факту: слой оставался от ПЕРВОЙ области интереса через два расширения
+    # подряд и молча отдавался по API — 12 объектов вместо 418. Ни одна метрика
+    # затвора его не касалась, потому что он не измеряет, а показывает.
+    assets = directory / "assets.geojson"
+    if assets.exists():
+        aoi = json.loads(assets.read_text(encoding="utf-8")).get("aoi")
+        model_aoi = meta.get("aoi_wgs84") or {}
+        expected_aoi = [
+            model_aoi.get("lon_min"),
+            model_aoi.get("lat_min"),
+            model_aoi.get("lon_max"),
+            model_aoi.get("lat_max"),
+        ]
+        if aoi and list(aoi) != expected_aoi:
+            problems.append(
+                f"слой объектов собран на другой области: {list(aoi)} против {expected_aoi}"
+            )
 
     shift_layer = directory / "shift.geojson"
     if shift_layer.exists():

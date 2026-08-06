@@ -76,8 +76,15 @@ def classify(tags: dict) -> str | None:
     return None
 
 
-def fetch_one(query: str, label: str) -> list[dict]:
-    """Один тематический запрос, по очереди на каждом зеркале."""
+def fetch_one(query: str, label: str) -> list[dict] | None:
+    """Один тематический запрос, по очереди на каждом зеркале.
+
+    Возвращает `None`, если НИ ОДНО зеркало не ответило, и пустой список, если
+    зеркало ответило, но объектов нет. Различать обязательно: это разные вещи,
+    а выглядят одинаково. При замере зеркала отказали по теме «населённые
+    пункты», и слой записался с 16 объектами вместо 418 — область в паспорте
+    была верной, поэтому затвор выпуска ничего бы не заметил.
+    """
     data = urllib.parse.urlencode({"data": query}).encode()
     for mirror in OVERPASS_MIRRORS:
         request = urllib.request.Request(
@@ -92,20 +99,32 @@ def fetch_one(query: str, label: str) -> list[dict]:
         except Exception as exc:  # noqa: BLE001 — Overpass отвечает по-разному
             print(f"  {label}: {urllib.parse.urlparse(mirror).netloc} — {exc}")
             time.sleep(3)
-    print(f"  {label}: ни одно зеркало не ответило, тема пропущена")
-    return []
+    print(f"  {label}: ни одно зеркало не ответило")
+    return None
 
 
-def fetch() -> dict:
+def fetch() -> tuple[dict, list[str]]:
     elements: list[dict] = []
+    failed: list[str] = []
     for label, query in QUERIES.items():
-        elements.extend(fetch_one(query, label))
-    return {"elements": elements}
+        result = fetch_one(query, label)
+        if result is None:
+            failed.append(label)
+            continue
+        elements.extend(result)
+    return {"elements": elements}, failed
 
 
 def main() -> int:
     print(f"запрос Overpass по bbox {BBOX}")
-    payload = fetch()
+    payload, failed = fetch()
+    if failed:
+        # Слой не пишется вовсе. Неполный справочный слой хуже отсутствующего:
+        # отсутствие видно сразу, а нехватку половины населённых пунктов на
+        # карте не отличить от того, что их там и нет.
+        print(f"\nОТКАЗ: темы {', '.join(failed)} не получены, слой НЕ записан.")
+        print("Overpass отвечает неровно — повторите запуск через несколько минут.")
+        return 1
 
     features = []
     seen: set[tuple] = set()
@@ -151,7 +170,13 @@ def main() -> int:
         "features": sorted(features, key=lambda f: (f["properties"]["kind"], f["properties"]["name"])),
     }
 
-    target = G.ROOT / "data" / "assets.geojson"
+    # Слой кладётся в каталог артефактов, а не в data/: он привязан к области
+    # интереса и обязан проходить затвор выпуска вместе с остальными. Пока он
+    # лежал отдельно, пересчёт его не касался — и в выпуске на всё побережье
+    # приложение отдавало слой ПЕРВОЙ области: 12 населённых пунктов на
+    # прямоугольник 50,4-53,2 в.д. вместо 418 объектов на 48,6-54,2.
+    G.OUT_DIR.mkdir(parents=True, exist_ok=True)
+    target = G.OUT_DIR / "assets.geojson"
     target.write_text(json.dumps(collection, indent=1, ensure_ascii=False), encoding="utf-8")
 
     counts: dict[str, int] = {}
