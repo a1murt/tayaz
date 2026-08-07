@@ -136,3 +136,32 @@ def test_reference_layer_belongs_to_the_released_model() -> None:
     assert kinds >= {"island", "settlement", "lighthouse", "pier"}, (
         f"в слое не все темы: {sorted(kinds)} — запрос к Overpass прошёл частично"
     )
+
+
+def test_no_intermediate_masks_are_tracked_by_git() -> None:
+    """Промежуточные маски не должны лежать в репозитории.
+
+    ПОЧЕМУ ЭТОТ ТЕСТ ЕСТЬ. Правило `.gitignore` не снимает с учёта то, что уже
+    попало в индекс раньше него. Так и вышло: 49 файлов масок ПРЕЖНЕЙ области
+    (195 МБ) оставались отслеживаемыми, хотя и `.gitignore`, и README, и
+    docs/STATE.md утверждали обратное. Обнаружено при подготовке к публикации —
+    то есть три документа говорили одно, а git делал другое, и никто не спорил.
+
+    Проверяется факт по git, а не по .gitignore: правило может быть верным при
+    неверном состоянии индекса, что и было.
+    """
+    import subprocess
+
+    result = subprocess.run(
+        ["git", "ls-files", "data/raw"],
+        cwd=ROOT, capture_output=True, text=True, encoding="utf-8", errors="replace",
+    )
+    if result.returncode != 0:
+        pytest.skip("git недоступен")
+
+    tracked = [line for line in result.stdout.splitlines() if line.strip()]
+    masks = [name for name in tracked if "/masks" in name]
+    assert not masks, (
+        f"в репозитории отслеживается {len(masks)} файлов промежуточных масок "
+        f"(например, {masks[0]}). Снимите: git rm -r --cached data/raw/masks_*"
+    )
