@@ -17,7 +17,9 @@ jobs:
         # жёстко импортирует httpx, и без него тесты падают на импорте.
         run: pip install -r backend/requirements-dev.txt
       - name: Тесты свойств модели
-        run: python -m pytest backend/tests -q
+        # -rs печатает причины пропусков. Без него пропуск «авторы не вписаны»
+        # виден только буквой s в строке точек, то есть незаметен.
+        run: python -m pytest backend/tests -q -rs
       - name: Проверка синтаксиса пайплайна
         run: python -m compileall -q pipeline backend scripts
 
