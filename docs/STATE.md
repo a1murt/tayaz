@@ -359,9 +359,9 @@ python -m uvicorn backend.app.main:app --port 8000
 python -m pytest backend/tests -q
 
 # пересборка модели (нужен Earth Engine)
-export GEE_PROJECT=aether-485412
-export GEE_SERVICE_ACCOUNT_EMAIL="alnur-648@aether-485412.iam.gserviceaccount.com"
-export GEE_KEY_JSON="C:/Users/alnur/Documents/alphaflow/geo_cop_v2/backend/secrets/gee-service-account.json"
+export GEE_PROJECT=<идентификатор проекта Earth Engine>
+export GEE_SERVICE_ACCOUNT_EMAIL=<учётная запись службы>@<проект>.iam.gserviceaccount.com
+export GEE_KEY_JSON=<путь к файлу ключа ВНЕ репозитория>
 python pipeline/01_level.py      # ряд уровня
 python pipeline/02_masks.py      # маски (можно в 4 воркера по годам)
 python pipeline/03_fit.py        # поверхность
@@ -377,8 +377,10 @@ python pipeline/05_assets.py     # справочный слой объекто�
 (`TAYAZ_OUT_DIR=data/staging`) и продвигать через затвор — `docs/OPERATIONS.md`,
 раздел 4.
 
-Учётные данные Earth Engine взяты из соседнего проекта `alphaglow/geo_cop_v2`
-и в репозиторий не копировались. Лицензия GEE некоммерческая: предвычисление
+Учётные данные Earth Engine хранятся вне репозитория и в него не копировались:
+ни ключа, ни идентификатора учётной записи, ни имени проекта в отслеживаемых
+файлах нет — здесь и выше стоят заполнители, а не настоящие значения. Проверено
+поиском по всем отслеживаемым файлам перед публикацией. Лицензия GEE некоммерческая: предвычисление
 допустимо как исследовательское, передача артефактов заказчику требует переноса
 выпечки на лицензионно чистый путь — это в дорожной карте.
 
