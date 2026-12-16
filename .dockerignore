@@ -24,9 +24,6 @@ __pycache__/
 .mypy_cache/
 .ruff_cache/
 
-# Журналы сессий и отчёты аудита: полезны в репозитории, в образе бесполезны.
-CC-Session-Logs/
-
 *.log
 .env
 .venv/
